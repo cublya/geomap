@@ -1,8 +1,5 @@
 import { useEffect, useLayoutEffect } from "react";
 
-/**
- * useLayoutEffect warns during server-side rendering; fall back to useEffect
- * there (the effect only wires up browser interaction anyway).
- */
+// useLayoutEffect warns during server-side rendering.
 export const useIsomorphicLayoutEffect =
   typeof window === "undefined" ? useEffect : useLayoutEffect;

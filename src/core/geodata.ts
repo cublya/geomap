@@ -13,12 +13,7 @@ export type CountrySource =
 export interface PrepareCountriesOptions {
   /** TopoJSON object name; default "countries" (`@cublya/world-atlas` convention). */
   object?: string;
-  /** Codes/ids/names to drop, e.g. ["AQ"] to remove Antarctica. */
   exclude?: string[];
-  /**
-   * Editorial geometry adjustments (border reassignments, merges) applied before
-   * identity resolution. The package ships none.
-   */
   patchFeatures?: (features: CountryFeature[]) => CountryFeature[];
 }
 
@@ -43,14 +38,7 @@ function toFeatures(source: CountrySource, object: string): CountryFeature[] {
   return source.features.map((f) => ({ ...f, properties: f.properties ?? {} }));
 }
 
-/**
- * Normalize polygon winding for d3-geo. RFC 7946 GeoJSON winds exterior rings
- * counterclockwise, but d3-geo expects the opposite: a ring enclosing more than
- * a hemisphere (area > 2π steradians) is read as covering the whole sphere minus
- * the intended region, which renders as a globe-filling fill. Reversing every
- * ring of an inverted polygon flips the exterior and keeps holes opposite to it.
- * TopoJSON output is already d3-wound, so this is a no-op there.
- */
+/** RFC 7946 winds exterior rings counterclockwise; d3-geo expects the opposite, so rings enclosing more than a hemisphere are reversed. */
 function rewindPolygon(rings: Position[][]): Position[][] {
   if (rings.length === 0) return rings;
   const inverted = geoArea({ type: "Polygon", coordinates: rings }) > 2 * Math.PI;
@@ -111,10 +99,6 @@ function slug(name: string): string {
   return normalizeName(name).replace(/\s+/g, "-") || "unknown";
 }
 
-/**
- * Convert a TopoJSON topology (e.g. `@cublya/world-atlas`) or GeoJSON FeatureCollection
- * into a {@link CountrySet} with resolved ISO identity, centroids and bounds.
- */
 function polygonsOf(geometry: Geometry | null): Position[][][] {
   if (!geometry) return [];
   if (geometry.type === "Polygon") return [geometry.coordinates];
@@ -123,10 +107,6 @@ function polygonsOf(geometry: Geometry | null): Position[][][] {
   return [];
 }
 
-/**
- * One country from two features with the same id: the polygons of both, the
- * properties and feature id of the larger one.
- */
 function mergeCountries(a: PreparedCountry, b: PreparedCountry): PreparedCountry {
   const [main, extra] = geoArea(b.feature) > geoArea(a.feature) ? [b, a] : [a, b];
   const feature: CountryFeature = {
@@ -160,9 +140,6 @@ export function prepareCountries(
       .some((v) => excludeKeys.has(normalizeName(v)));
 
   const countries: PreparedCountry[] = [];
-  // Several features can resolve to one country (an atlas may draw a dependency
-  // such as Ashmore and Cartier Islands as its own shape under Australia's
-  // code): they become one entry, so ids stay unique.
   const byId = new Map<string, number>();
   for (const rawFeature of features) {
     const feature = rewindFeature(rawFeature);
@@ -224,8 +201,6 @@ export function prepareCountries(
       const direct = index.get(normalizeName(String(codeOrName)));
       if (direct) return direct;
       const raw = String(codeOrName).trim();
-      // Unpadded numerics ("40" → "040") and atlas alias names both funnel
-      // through the ISO tables.
       const iso = /^\d+$/.test(raw) ? lookupIso(raw) : resolveCountryName(raw);
       if (iso) {
         return (

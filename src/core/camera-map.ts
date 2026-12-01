@@ -15,13 +15,6 @@ export interface MapCameraOptions {
   maxZoom?: number;
 }
 
-/**
- * How a fly/fit animates between two views:
- * - `"arc"` (default): Van Wijk smooth zoom-and-pan: far jumps zoom out, travel,
- *   then zoom back in, so you never slide across the world at full zoom.
- * - `"linear"`: a direct path: pan the centre straight to the target while the
- *   zoom eases along a geometric (perceptually even) ramp.
- */
 export const FlyCurve = {
   Arc: "arc",
   Linear: "linear",
@@ -46,10 +39,6 @@ export type FitTarget =
   | GeoBounds
   | PreparedCountry;
 
-/**
- * Stable string key for a {@link FitTarget}, for change-detection on the
- * declarative `fit` prop so a refit effect fires only when the target changes.
- */
 export function fitKey(fit: FitTarget | undefined): string {
   if (fit === undefined) return "";
   if (typeof fit === "string") return fit;
@@ -64,7 +53,6 @@ export interface MapCameraEnv {
 }
 
 interface ResolvedEnv extends MapCameraEnv {
-  /** Projected bbox of the whole sphere, for clamping the centre. */
   worldBounds: [[number, number], [number, number]];
 }
 
@@ -113,14 +101,6 @@ const tanh = (x: number) => {
   return (e - 1) / (e + 1);
 };
 
-/**
- * Van Wijk & Nuij smooth zoom-and-pan. Interpolates between two views expressed
- * as `[cx, cy, w]`, centre in projected pixels and `w` the viewport width in
- * those same pixels. A far pan arcs outward (the camera zooms out, travels, then
- * zooms back in) instead of sliding across the world at full zoom; a pure zoom
- * (identical centre) just eases the scale in place. Mirrors `d3.interpolateZoom`
- * so we get the behaviour without taking on the dependency.
- */
 function zoomPanInterpolator(
   a: [number, number, number],
   b: [number, number, number],
@@ -134,7 +114,6 @@ function zoomPanInterpolator(
   const dy = uy1 - uy0;
   const d2 = dx * dx + dy * dy;
 
-  // Concentric case (no pan): an exponential (perceptually even) zoom ramp.
   if (d2 < 1e-12) {
     const S = Math.log(w1 / w0) / rho;
     return (t) => [ux0 + t * dx, uy0 + t * dy, w0 * Math.exp(rho * t * S)];
@@ -216,9 +195,6 @@ export function createMapCamera(options: MapCameraOptions = {}): MapCamera {
       zoom: target.zoom ?? from.zoom,
     });
 
-    // The arc curve works in the projected metric; build it only when a
-    // projection is attached (post-layout) and invertible, else fall back to the
-    // linear tween below.
     const resolved = env;
     let arc: ((t: number) => MapView) | null = null;
     if ((opts.curve ?? FlyCurve.Arc) === FlyCurve.Arc && resolved?.projection.invert) {
@@ -251,8 +227,6 @@ export function createMapCamera(options: MapCameraOptions = {}): MapCamera {
                   from.center[0] + (to.center[0] - from.center[0]) * e,
                   from.center[1] + (to.center[1] - from.center[1]) * e,
                 ],
-                // Geometric (multiplicative) ramp so the zoom reads as
-                // perceptually even rather than accelerating at one end.
                 zoom: from.zoom * Math.pow(to.zoom / from.zoom, e),
               },
         );
@@ -265,7 +239,6 @@ export function createMapCamera(options: MapCameraOptions = {}): MapCamera {
 
   const fitTo = (target: FitTarget, opts: FitOptions = {}) => {
     if (!env) {
-      // GeoMap attaches after first layout; remember the request until then.
       pendingFits.push(() => fitTo(target, opts));
       return;
     }
@@ -358,7 +331,6 @@ export function createMapCamera(options: MapCameraOptions = {}): MapCamera {
       stopAnimations();
       const t = transformFor(view);
       const k = clamp(view.zoom * factor, minZoom, maxZoom);
-      // Keep the geographic point under the pointer fixed while scaling.
       const wx = (fx - t.x) / t.k;
       const wy = (fy - t.y) / t.k;
       setView({

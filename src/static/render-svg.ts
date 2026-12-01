@@ -24,11 +24,6 @@ export interface StaticMapOptions {
   countries?: {
     data: CountrySet;
     fill?: (country: PreparedCountry) => string | undefined;
-    /**
-     * Border behaviour, matching `<GeoMap>`'s `countries.outline`: a bare mode
-     * (`"line" | "gap" | "raised" | "none"`), a full style, or a per-country
-     * callback. Default `"line"`.
-     */
     outline?: Outline | ((country: PreparedCountry) => Outline | undefined);
   };
   markers?: GeoMarker[];
@@ -40,15 +35,9 @@ export interface StaticMapOptions {
   graticule?: boolean;
   /** Colour mode, same as the components. Default "none" (unstyled). */
   preset?: GeoPreset;
-  /** Fill palette over the mode: "filled" | "minimal". Border behaviour is `countries.outline`. */
   palette?: GeoPalette;
-  /**
-   * Partial token overrides over the preset. Preset values are
-   * `var(--geomap-*, fallback)`; standalone SVGs resolve to the fallback,
-   * so exports render correctly outside any page context.
-   */
+  /** Preset values are `var(--geomap-*, fallback)`; standalone SVGs resolve to the fallback. */
   theme?: Partial<GeoTheme>;
-  /** Painted behind everything; use a concrete color for share images. */
   background?: string;
 }
 
@@ -61,12 +50,6 @@ export function escapeXml(text: string): string {
     .replaceAll("'", "&apos;");
 }
 
-/**
- * Render a flat map to a standalone SVG string (no React, no DOM). The same
- * geometry pipeline as `<GeoMap>`, so exports match on-screen maps exactly.
- * Pass concrete colors in `theme`/`background`;
- * `var(--token)` cannot resolve outside a page.
- */
 export function renderStaticMapSvg(options: StaticMapOptions): string {
   const {
     width,
@@ -100,9 +83,6 @@ export function renderStaticMapSvg(options: StaticMapOptions): string {
   }
   if (countries) {
     const outline = countries.outline;
-    // `outline="raised"` lifts the whole landmass off the ocean with a soft
-    // shadow; `resolveLandShadow` owns that decision + geometry so this export
-    // matches the on-screen `<GeoMap>` exactly.
     const shadow = resolveLandShadow(outline, theme);
     if (shadow) {
       parts.push(
@@ -148,8 +128,6 @@ export function renderStaticMapSvg(options: StaticMapOptions): string {
     const p = projection(toLonLat(marker.coordinates));
     if (!p || !p.every(Number.isFinite)) continue;
     const r = marker.size ?? MARKER_DEFAULTS.radius;
-    // Halo casing (painted behind fill/text) keeps overlays legible on any
-    // basemap tone; omitted entirely when the theme carries no halo token.
     const stroke = marker.stroke ?? theme.halo;
     const circleHalo = stroke
       ? `${attr("stroke", stroke)} stroke-width="${marker.strokeWidth ?? MARKER_DEFAULTS.haloWidth}" paint-order="stroke"`

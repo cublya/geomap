@@ -16,16 +16,12 @@ const hasRaf = () =>
 export interface TweenOptions {
   durationMs?: number;
   ease?: (k: number) => number;
-  /** Jump straight to the end (set automatically under reduced motion by callers). */
   immediate?: boolean;
   onUpdate: (k: number) => void;
   onDone?: () => void;
 }
 
-/**
- * rAF tween emitting an eased 0→1 progress. Falls back to an immediate jump when
- * rAF is unavailable (SSR) or `immediate` is set.
- */
+/** Jumps straight to the end when rAF is unavailable (SSR) or `immediate` is set. */
 export function tween({
   durationMs = 600,
   ease = easeInOutQuad,
@@ -52,14 +48,11 @@ export function tween({
 
 export interface DecayOptions {
   velocity: [number, number];
-  /** Per-frame velocity multiplier; 0.92 gives a natural spin-down. */
   decay?: number;
-  /** Stop when speed falls below this. */
   minSpeed?: number;
   onStep: (dx: number, dy: number) => void;
 }
 
-/** Inertia loop: applies a decaying velocity each frame until it stalls. */
 export function startDecay({ velocity, decay = 0.92, minSpeed = 0.02, onStep }: DecayOptions): Cancel {
   if (!hasRaf()) return () => {};
   let [vx, vy] = velocity;

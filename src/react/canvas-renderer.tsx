@@ -87,11 +87,7 @@ function splitCssVar(value: string): { name: string; fallback?: string } | null 
 /** Resolves theme color strings (incl. `var(--x, fallback)`) to concrete values. */
 type ColorResolver = (value: string | undefined) => string | undefined;
 
-/**
- * Builds a resolver that reads the element's computed style once and caches each
- * distinct color string, so a full paint calls getComputedStyle once rather than
- * once per country/marker/route.
- */
+/** Caches resolved colors so a paint calls getComputedStyle once per distinct color string. */
 function makeColorResolver(element: HTMLElement): ColorResolver {
   const computed = getComputedStyle(element);
   const cache = new Map<string, string | undefined>();
@@ -158,8 +154,6 @@ function drawPattern(
   if (kind === CountryPattern.Hatch) {
     const { spacing, strokeWidth } = PATTERN_DEFAULTS.hatch;
     ctx.lineWidth = strokeWidth;
-    // Diagonal (slope -1) lines `x + y = c`, stepped across the feature's
-    // bounding box rather than the whole canvas.
     for (let c = Math.floor((x0 + y0) / spacing) * spacing; c <= x1 + y1; c += spacing) {
       ctx.beginPath();
       ctx.moveTo(c - y0, y0);
@@ -168,8 +162,6 @@ function drawPattern(
     }
   } else {
     const { spacing, radius, offset } = PATTERN_DEFAULTS.dots;
-    // Dots on the global `offset + k*spacing` lattice, limited to the bbox so
-    // the grid stays aligned between neighbouring countries.
     const startX = offset + Math.ceil((x0 - offset) / spacing) * spacing;
     const startY = offset + Math.ceil((y0 - offset) / spacing) * spacing;
     for (let x = startX; x < x1; x += spacing) {
@@ -207,8 +199,6 @@ function drawCountries(
   counterScale: number,
   hoveredId: string | null,
 ): void {
-  // Reuse the same Path2D built for hit-testing so each country is projected
-  // once per paint, not re-streamed through the projection here.
   const byId = new Map(shapes.map((s) => [s.country.id, s]));
   for (const { country, path2d } of shapes) {
     const { fill, outline, pattern } = resolveCountryStyle(country, countries, theme);
@@ -309,9 +299,6 @@ function drawMarkers<T>(
       ctx.fill();
     }
     const stroke = marker.stroke ?? theme.halo;
-    // Retain the established paint sequence when no new dot-casing fields are
-    // used. The enhanced branch also allows an explicit marker stroke without
-    // a dot fill, matching SVG's independently emitted circle attributes.
     if (marker.stroke === undefined && marker.strokeWidth === undefined) {
       if (theme.halo && applyStroke(ctx, resolve, theme.halo)) {
         ctx.lineWidth = MARKER_DEFAULTS.haloWidth * counterScale;
@@ -581,9 +568,6 @@ export function CanvasRenderer<TMarker = unknown, TRoute = unknown, TLive = unkn
     ctx.clearRect(0, 0, width, height);
 
     const resolve = makeColorResolver(canvas);
-    // The map applies pan/zoom via the ctx transform, so line widths need the
-    // inverse (counterScale) to stay device-constant; the globe has no such
-    // transform and draws at unit scale.
     const counterScale = mode === "map" ? context.counterScale : 1;
 
     if (mode === "map") {

@@ -30,7 +30,6 @@ describe("GeoGlobe", () => {
     expect(screen.getByRole("img", { name: "Globe" })).toBeTruthy();
     const countryPaths = container.querySelectorAll("path[data-country]");
     expect(countryPaths.length).toBeGreaterThan(20);
-    // clipAngle(90) drops the far hemisphere, so not every country has a path.
     expect(countryPaths.length).toBeLessThan(world.countries.length);
   });
 
@@ -44,9 +43,6 @@ describe("GeoGlobe", () => {
   });
 
   it("culls backface markers from Canvas hit-testing", () => {
-    // Default rotation faces the Atlantic ([-10, -18]); Lisbon is on the front,
-    // Tokyo on the far side. Both raw-project to a finite point on the disc, so
-    // only the isVisible cull keeps a far-side click from registering.
     const size = { width: 960, height: 540 };
     const projection = configureGlobe(createGlobeProjection(size), size, [-10, -18, 0], 1);
     const lisbon = projection([-9.14, 38.72])!;
@@ -78,13 +74,11 @@ describe("GeoGlobe", () => {
     // A click at Tokyo's projected spot must not fire — it's on the backface.
     fireEvent.click(canvas, { clientX: tokyo[0], clientY: tokyo[1] });
     expect(onMarkerClick).not.toHaveBeenCalled();
-    // Lisbon, on the near face, does fire.
     fireEvent.click(canvas, { clientX: lisbon[0], clientY: lisbon[1] });
     expect(onMarkerClick).toHaveBeenCalledWith(expect.objectContaining({ id: "lis" }));
   });
 
   it("culls markers on the backface", () => {
-    // Default rotation faces the Atlantic (-10, -18); Tokyo is on the far side.
     const { container } = render(
       <GeoGlobe
         countries={{ data: world }}
@@ -116,8 +110,6 @@ describe("GeoGlobe", () => {
     render(<GeoGlobe countries={{ data: world }} camera={camera} fit={world.get("BR")!} />);
     const [lambda, phi] = camera.view.rotation;
     const [lon, lat] = world.get("BR")!.centroid;
-    // Framing uses the spherical centroid of the bbox corners, which sits a
-    // couple of degrees from the polygon centroid; near is good enough.
     expect(Math.abs(lambda - -lon)).toBeLessThan(6);
     expect(Math.abs(phi - -lat)).toBeLessThan(6);
   });

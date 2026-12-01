@@ -19,7 +19,6 @@ describe("resolveOutline", () => {
       raised: false,
       elevation: 1,
     });
-    // A bare object with no mode is also `line`.
     expect(resolveOutline({}, theme).color).toBe("LANDSTROKE");
   });
 

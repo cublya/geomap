@@ -15,10 +15,6 @@ export interface Size {
 export interface FlatProjectionOptions {
   /** Inset from the viewBox edges, in viewBox units. Default 8. */
   padding?: number;
-  /**
-   * Base rotation, e.g. [-12, 0, 0] to move the antimeridian seam into the Bering
-   * Sea so Russia and Alaska render whole.
-   */
   rotate?: Rotation;
 }
 
@@ -52,14 +48,9 @@ export function createFlatProjection(
 
 export interface GlobeProjectionResult {
   projection: GeoProjection;
-  /** The scale d3 chose to fit the sphere; zoom multiplies it. */
   baseScale: number;
 }
 
-/**
- * An orthographic globe fitted to the viewBox with the far hemisphere clipped.
- * Reconfigure the returned instance per frame via `configureGlobe`.
- */
 export function createGlobeProjection(size: Size, padding = 8): GlobeProjectionResult {
   const projection = geoOrthographic().clipAngle(90);
   projection.fitExtent(
@@ -72,7 +63,6 @@ export function createGlobeProjection(size: Size, padding = 8): GlobeProjectionR
   return { projection, baseScale: projection.scale() };
 }
 
-/** Apply a camera frame to a (reused) globe projection instance. */
 export function configureGlobe(
   { projection, baseScale }: GlobeProjectionResult,
   size: Size,

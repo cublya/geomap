@@ -96,7 +96,6 @@ describe("GeoMap", () => {
     expect(hovered.container.querySelector('path[data-country="br"] title')).toBeNull();
     hovered.unmount();
 
-    // Explicit nativeTitle always wins.
     const forced = render(
       <GeoMap countries={{ data: world, onHover: () => {}, nativeTitle: true }} />,
     );
@@ -123,7 +122,6 @@ describe("GeoMap", () => {
       />,
     );
     expect(camera.view.zoom).toBeGreaterThan(1);
-    // Camera centred near Japan.
     expect(camera.view.center[0]).toBeGreaterThan(125);
     expect(camera.view.center[0]).toBeLessThan(155);
   });
@@ -227,8 +225,6 @@ describe("GeoMap", () => {
       </GeoMap>,
     );
     expect(screen.getByTestId("custom-canvas-layer")).toBeTruthy();
-    // Custom layers project into viewBox space, so the overlay must carry the
-    // same pan/zoom transform the canvas draws with, else they'd drift apart.
     const overlayGroup = container.querySelector('svg[aria-hidden="true"] > g');
     expect(overlayGroup?.getAttribute("transform")).toMatch(/^translate\(.*\) scale\(1\)$/);
   });
@@ -304,16 +300,13 @@ describe("GeoMap", () => {
     const { container, rerender } = render(
       <GeoMap countries={{ data: world }} preset="light" live={live} />,
     );
-    // Glyph + label carry a stroke casing painted behind the fill.
     const glyph = container.querySelector(".geomap-live-icon")!;
     expect(glyph.getAttribute("paint-order")).toBe("stroke");
     expect(glyph.getAttribute("stroke")).toContain("--geomap-halo");
     const label = container.querySelector(".geomap-live .geomap-label")!;
     expect(label.getAttribute("stroke")).toContain("--geomap-halo");
-    // The trail gets a wider halo-colored casing line beneath it.
     expect(container.querySelector(".geomap-trail-casing")).toBeTruthy();
 
-    // Headless (preset="none"): no halo token, so no casing is emitted.
     rerender(<GeoMap countries={{ data: world }} live={live} />);
     expect(container.querySelector(".geomap-live-icon")!.getAttribute("stroke")).toBeNull();
     expect(container.querySelector(".geomap-trail-casing")).toBeNull();

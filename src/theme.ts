@@ -1,63 +1,22 @@
-/**
- * Visual presets and theme tokens.
- *
- * Components look complete by default with zero CSS imports; presentation is
- * driven entirely by SVG attributes and inline props resolved from these
- * tokens. Style precedence (lowest → highest):
- *
- *   1. package defaults        : the `none` preset (fully unstyled)
- *   2. selected preset         : `preset="light" | "dark"` × `palette`
- *   3. theme overrides         : `theme={{ land: "…" }}` (partial tokens)
- *   4. per-feature callbacks   : `countries.fill/pattern/disabled/outline`, `renderMarker`, …
- *   5. direct element props    : `marker.color`, `route.color`, `countries.outline`, …
- *
- * The default preset is `none`: components emit no presentation attributes and
- * render exactly what you tell them to (plus the semantic `geomap-*` class names
- * for CSS-driven styling). Pass `preset="light"` (or `"dark"`) to opt into a
- * complete out-of-the-box look; every value in those presets is a
- * `var(--geomap-<token>, <fallback>)` expression, so consumers can also override
- * globally with CSS variables instead of props.
- *
- * Palettes use OKLCH neutrals (no raw #fff/#000) with AA-contrast ink/surface
- * pairs, and are deliberately generic: no brand colors, no product semantics.
- */
 export interface GeoTheme {
-  /** Map background (flat) / sphere fill (globe). */
   ocean: string;
-  /** Default country fill. */
   land: string;
-  /** Countries whose `fill` callback returned undefined ("no data"). */
   landMuted: string;
-  /** Countries the `disabled` callback marked inert. */
   landDisabled: string;
-  /** Overlay painted on the hovered country (use a translucent color). */
   landHover: string;
-  /** Country borders. */
   landStroke: string;
-  /** Drop-shadow colour for raised land (`outline="raised"`). */
   landShadow: string;
-  /** Outline of the selected country. */
   selectedStroke: string;
   graticule: string;
-  /** Globe outline. */
   sphere: string;
   marker: string;
   markerLabel: string;
-  /** Fill of the ring behind selected markers. */
   markerSelected: string;
-  /**
-   * Contrast casing painted behind overlay glyphs, labels, and trails so they
-   * stay legible on any basemap tone (e.g. dark inked land on the light preset).
-   */
   halo: string;
   route: string;
-  /** Live (moving) object glyphs. */
   live: string;
-  /** Trails behind live objects. */
   trail: string;
-  /** Stroke/fill of the hatch and dot state patterns. */
   patternInk: string;
-  /** Keyboard focus indicator on the map itself. */
   focus: string;
   controlBg: string;
   controlInk: string;
@@ -67,14 +26,8 @@ export interface GeoTheme {
   tooltipBorder: string;
 }
 
-/** A theme after preset resolution; `undefined` values emit no attribute. */
 export type ResolvedGeoTheme = { readonly [K in keyof GeoTheme]?: string | undefined };
 
-/**
- * Colour mode. Theming is three orthogonal axes: `preset` picks the mode,
- * `palette` (below) picks the fill palette, and `countries.outline` picks the
- * border behaviour. `"none"` opts out entirely.
- */
 export const GeoPreset = {
   Light: "light",
   Dark: "dark",
@@ -82,18 +35,6 @@ export const GeoPreset = {
 } as const;
 export type GeoPreset = (typeof GeoPreset)[keyof typeof GeoPreset];
 
-/**
- * Fill palette, applied on top of the mode:
- *   • `filled`: the plain filled look (ink-on-paper landmasses).
- *   • `minimal`: hue-less line-art: transparent ocean, faint fills.
- *
- * Border *behaviour* is a separate, orthogonal axis; see the `outline` prop
- * (`"line" | "gap" | "raised" | "none"`). Together they reproduce the old
- * bundled presets without the combinatorial explosion:
- *   crisp  = `filled` + `outline="gap"`
- *   chalk  = `minimal` + `outline="gap"`
- *   relief = `filled` + `outline="raised"`
- */
 export const GeoPalette = {
   Filled: "filled",
   Minimal: "minimal",
@@ -138,15 +79,6 @@ function withVars(fallbacks: Record<keyof GeoTheme, string>): GeoTheme {
 
 type Fallbacks = Record<keyof GeoTheme, string>;
 
-// ── Mode bases (the `filled` variant) ────────────────────────────────────────
-
-/**
- * Warm paper surface with near-black "ink" landmasses. The ocean matches a
- * neutral page background so the flat map / globe disc reads as one surface
- * (no visible seam); countries are separated by paper-colored hairlines, the
- * classic ink-on-paper cartographic look. `landMuted` (no data) stays a pale
- * grey so absent-data countries read as empty against the inked ones.
- */
 const lightBase: Fallbacks = {
   ocean: "oklch(0.97 0.006 90)",
   land: "oklch(0.32 0.012 90)",
@@ -175,11 +107,6 @@ const lightBase: Fallbacks = {
   tooltipBorder: "oklch(0.25 0.01 90 / 0.16)",
 };
 
-/**
- * Cool-neutral dark surface with whiteish landmasses, the light preset
- * inverted. Ocean-dark hairlines separate the light countries; `landMuted`
- * (no data) is a dim grey so absent-data reads as empty against the lit land.
- */
 const darkBase: Fallbacks = {
   ocean: "oklch(0.21 0.008 250)",
   land: "oklch(0.9 0.008 250)",
@@ -208,11 +135,6 @@ const darkBase: Fallbacks = {
   tooltipBorder: "oklch(0.95 0.01 90 / 0.16)",
 };
 
-// ── Variant overlays ──────────────────────────────────────────────────────────
-// Each variant spreads its mode base and overrides only the tokens that define
-// the look, so every combination keeps the exact same token set.
-
-/** Hue-less line-art: transparent ocean, faint fills, ink strokes. */
 const lightMinimal: Fallbacks = {
   ...lightBase,
   ocean: "transparent",
@@ -238,7 +160,6 @@ const lightMinimal: Fallbacks = {
   tooltipBorder: "oklch(0.2 0 0 / 0.2)",
 };
 
-/** Dark line-art: transparent ocean, dark fills, light ink strokes. */
 const darkMinimal: Fallbacks = {
   ...darkBase,
   ocean: "transparent",
@@ -264,7 +185,6 @@ const darkMinimal: Fallbacks = {
   tooltipBorder: "oklch(0.95 0 0 / 0.2)",
 };
 
-/** The full mode × palette matrix, every token wrapped in a `--geomap-*` var. */
 const styledPresets: Record<
   Exclude<GeoPreset, "none">,
   Record<GeoPalette, GeoTheme>
@@ -279,24 +199,14 @@ const styledPresets: Record<
   },
 };
 
-/** Explicitly unstyled: no presentation attributes; your CSS owns everything. */
 const none: ResolvedGeoTheme = {};
 
-/**
- * Resolved preset objects, exported for composition; index by mode then
- * variant (`{ ...presets.dark.minimal, route: "…" }`); `presets.none` is empty.
- */
 export const presets: {
   light: Record<GeoPalette, GeoTheme>;
   dark: Record<GeoPalette, GeoTheme>;
   none: ResolvedGeoTheme;
 } = { ...styledPresets, none };
 
-/**
- * Apply the precedence chain steps 1–3: defaults (none) → preset+palette →
- * theme overrides. Resolve this once and pass the result down; every surface
- * (map, globe, controls, tooltip, static render) then reads the same tokens.
- */
 export function resolveTheme(
   preset: GeoPreset = GeoPreset.None,
   palette: GeoPalette = GeoPalette.Filled,
@@ -306,7 +216,6 @@ export function resolveTheme(
   return overrides ? { ...base, ...overrides } : base;
 }
 
-/** Join class names, skipping falsy values. */
 export function cx(...names: Array<string | false | null | undefined>): string {
   return names.filter(Boolean).join(" ");
 }

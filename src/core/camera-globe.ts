@@ -26,18 +26,14 @@ export interface GlobeCamera {
   subscribe(listener: () => void): () => void;
   getView(): GlobeView;
   set(view: Partial<GlobeView>): void;
-  /** Rotate by a delta in degrees (drag steps, inertia, keyboard). */
   rotateBy(dLambda: number, dPhi: number): void;
   zoomIn(): void;
   zoomOut(): void;
   zoomTo(zoom: number): void;
   flyTo(target: Partial<GlobeView>, options?: FlyToOptions): void;
-  /** Rotate a coordinate to face the camera. */
   focus(coordinate: Coordinate, options?: { zoom?: number } & FlyToOptions): void;
-  /** Frame a set of coordinates: rotate to their spherical centroid, zoom to fit. */
   fitTo(coordinates: Coordinate[], options?: FitOptions): void;
   reset(options?: FlyToOptions): void;
-  /** Start an inertial spin with per-frame degree velocities. */
   startInertia(velocity: [number, number]): void;
   stopAnimations(): void;
   readonly minZoom: number;
@@ -78,7 +74,6 @@ export function createGlobeCamera(options: GlobeCameraOptions = {}): GlobeCamera
     const from = view;
     const toRotation = target.rotation ?? from.rotation;
     const toZoom = clamp(target.zoom ?? from.zoom, minZoom, maxZoom);
-    // Take the short way around on lambda so flying JP→US doesn't spin the long way.
     const dLambda = shortestAngleDelta(from.rotation[0], toRotation[0]);
     const dPhi = clampPhi(toRotation[1]) - from.rotation[1];
     const dGamma = shortestAngleDelta(from.rotation[2], toRotation[2]);
@@ -150,8 +145,6 @@ export function createGlobeCamera(options: GlobeCameraOptions = {}): GlobeCamera
       for (const c of coordinates) {
         maxAngle = Math.max(maxAngle, angularDistance(center, c));
       }
-      // At zoom z the orthographic frame shows an angular radius of asin(1/z),
-      // so the largest zoom that keeps everything visible is 1/sin(angle).
       const coverage = opts.coverage ?? 0.7;
       const padded = clamp(maxAngle / coverage, 0.02, Math.PI / 2 - 0.01);
       const zoom = clamp(

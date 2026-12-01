@@ -6,7 +6,6 @@ function makeEnv(width = 960, height = 500): MapCameraEnv {
   return { projection: createFlatProjection("naturalEarth1", { width, height }), width, height };
 }
 
-// Cameras animate via rAF; drive frames manually so tests are deterministic.
 beforeEach(() => {
   let now = 0;
   vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
@@ -65,7 +64,7 @@ describe("createMapCamera", () => {
     camera.attachEnv(makeEnv());
     camera.set({ center: [0, 0], zoom: 2 });
     const before = camera.view.center[0];
-    camera.panBy(100, 0); // drag content right → view moves west
+    camera.panBy(100, 0);
     expect(camera.view.center[0]).toBeLessThan(before);
   });
 
@@ -162,8 +161,6 @@ describe("createMapCamera", () => {
     expect(camera.view.center[0]).toBeCloseTo(0, 5);
   });
 
-  // A far pan between two equally-zoomed views: the "arc" curve zooms out in the
-  // middle (Van Wijk), while "linear" holds the shared zoom the whole way.
   const zoomsDuring = (curve: "arc" | "linear") => {
     const camera = createMapCamera({ center: [-100, 0], zoom: 6, maxZoom: 20 });
     camera.attachEnv(makeEnv());

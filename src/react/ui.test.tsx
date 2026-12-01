@@ -29,7 +29,6 @@ describe("GeoControls", () => {
     render(<GeoControls camera={camera} />);
     const button = screen.getByRole("button", { name: "Zoom in" });
     expect(button.getAttribute("style")).toBeNull();
-    // headless still exposes stable hooks for raw CSS
     expect(button.getAttribute("data-geomap-part")).toBe("zoom-in");
     expect(button.className).toBe("geomap-controls__button");
   });
@@ -47,7 +46,6 @@ describe("GeoControls", () => {
   it("preset styling is complete without any CSS import", () => {
     const camera = createMapCamera();
     render(<GeoControls camera={camera} preset="light" />);
-    // separate layout: each button is its own surface, inking from the token
     const zoomIn = screen.getByRole("button", { name: "Zoom in" });
     expect(zoomIn.style.background).toContain("--geomap-control-bg");
     expect(zoomIn.style.color).toContain("--geomap-control-ink");
@@ -58,7 +56,6 @@ describe("GeoControls", () => {
     render(<GeoControls camera={camera} preset="light" />);
     const group = screen.getByRole("group", { name: "Map controls" });
     expect(group.getAttribute("data-geomap-layout")).toBe("separate");
-    // the group is only a flex track: no shared background/clip
     expect(group.style.background).toBe("");
     expect(group.style.overflow).toBe("");
     expect(screen.getByRole("button", { name: "Zoom in" }).style.borderRadius).toBe("8px");
@@ -69,7 +66,6 @@ describe("GeoControls", () => {
     render(<GeoControls camera={camera} preset="light" layout="segmented" />);
     const group = screen.getByRole("group", { name: "Map controls" });
     expect(group.getAttribute("data-geomap-layout")).toBe("segmented");
-    // the pill container carries the surface; buttons are transparent inside it
     expect(group.style.background).toContain("--geomap-control-bg");
     expect(group.style.overflow).toBe("hidden");
     expect(screen.getByRole("button", { name: "Zoom in" }).style.background).toBe("transparent");
@@ -136,7 +132,6 @@ describe("GeoControls", () => {
     const camera = createMapCamera();
     const target = document.createElement("div");
     const requestFullscreen = vi.fn().mockResolvedValue(undefined);
-    // jsdom doesn't implement the Fullscreen API; stub what the toggle touches.
     target.requestFullscreen = requestFullscreen;
     render(<GeoControls camera={camera} fullscreen={{ current: target }} />);
     const button = screen.getByRole("button", { name: "Enter fullscreen" });
@@ -177,7 +172,6 @@ describe("GeoControls", () => {
     );
     const zoomIn = screen.getByRole("button", { name: "Zoom in" });
     expect(zoomIn.querySelector("[data-testid='my-plus']")).toBeTruthy();
-    // Default glyphs stay for the slots left unset.
     expect(screen.getByRole("button", { name: "Zoom out" }).querySelector("svg")).toBeTruthy();
   });
 });
@@ -213,7 +207,6 @@ describe("GeoViewToggle", () => {
     render(<GeoViewToggle mode="globe" onModeChange={() => {}} preset="light" />);
     const globeOpt = screen.getByRole("radio", { name: "Globe" });
     expect(globeOpt.style.background).toContain("--geomap-control-ink");
-    // The inactive option is transparent (no surface tint).
     expect(screen.getByRole("radio", { name: "Flat map" }).style.background).toBe("transparent");
   });
 
@@ -508,12 +501,10 @@ describe("presets on GeoMap", () => {
   });
 
   it("interactive countries get a pointer cursor (hover affordance, not the grab hand)", () => {
-    // Hover-only (no onSelect) still counts as interactive.
     const { container } = render(
       <GeoMap preset="light" countries={{ data: world, onHover: () => {}, disabled: (c) => c.id === "fr" }} />,
     );
     expect(container.querySelector('path[data-country="br"]')!.getAttribute("cursor")).toBe("pointer");
-    // Disabled countries stay non-interactive (no pointer).
     expect(container.querySelector('path[data-country="fr"]')!.getAttribute("cursor")).toBeNull();
   });
 
@@ -531,10 +522,8 @@ describe("presets on GeoMap", () => {
     const overlay = container.querySelector<SVGPathElement>(".geomap-hover")!;
     expect(overlay).toBeTruthy();
     expect(overlay.getAttribute("fill")).toContain("--geomap-land-hover");
-    // Default animation: visible with an opacity transition.
     expect(overlay.style.opacity).toBe("1");
     expect(overlay.style.transition).toContain("opacity");
-    // On leave the overlay stays mounted (opacity 0) so the fade-out can play.
     fireEvent.pointerLeave(br);
     expect(container.querySelector(".geomap-hover")).toBeTruthy();
     expect(container.querySelector<SVGPathElement>(".geomap-hover")!.style.opacity).toBe("0");
