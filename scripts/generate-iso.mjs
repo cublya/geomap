@@ -1,5 +1,3 @@
-// Regenerates src/core/iso-data.ts from i18n-iso-countries (MIT).
-// Run: node scripts/generate-iso.mjs
 import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

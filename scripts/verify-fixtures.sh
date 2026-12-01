@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Packs the library and installs the tarball into the Vite and Next.js fixture
-# apps, then builds each — verifying the published artifact (exports map, types,
-# stylesheet subpath, server/client usage) rather than the source tree.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

@@ -1,7 +1,3 @@
-// Reproduces the area table in docs/guides/choosing-a-projection.md.
-// Usage: node scripts/measure/projection-areas.mjs [path/to/countries-50m.json]
-// Defaults to the installed @cublya/world-atlas; the guide's figures were
-// measured on 3.0.0-beta.2.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { geoArea, geoEqualEarth, geoMercator, geoNaturalEarth1, geoPath } from "d3-geo";
@@ -13,9 +9,7 @@ const topology = JSON.parse(readFileSync(file, "utf8"));
 const countries = feature(topology, topology.objects.countries).features;
 const byName = (name) => countries.find((f) => f.properties.name === name);
 
-// Natural Earth and Equal Earth are fitted to the sphere. Mercator cannot be
-// (its sphere is unbounded), so it gets a scale that maps 360° of longitude to
-// the same width. Ratios between countries do not depend on scale either way.
+// Mercator's sphere is unbounded, so it gets a scale mapping 360° of longitude to the same width.
 const projections = {
   mercator: geoMercator().scale(960 / (2 * Math.PI)).translate([480, 250]),
   naturalEarth1: geoNaturalEarth1().fitSize([960, 500], { type: "Sphere" }),
