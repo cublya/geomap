@@ -1,5 +1,3 @@
-// Spend choropleth + journey pins + multi-stop arcs, auto-framed.
-// Wheel zoom is disabled so the surrounding page keeps scrolling (zoom buttons only).
 import * as React from "react";
 import { GeoMap, prepareCountries, useMapCamera, type Coordinate } from "@cublya/geomap";
 import type { Topology } from "topojson-specification";
@@ -39,12 +37,10 @@ export function MomentsJourney({
           fill: (c) => {
             const spend = c.alpha2 ? spendByAlpha2.get(c.alpha2) : undefined;
             if (!spend || maxSpend <= 0) return undefined;
-            // sqrt ramp keeps small trips visible.
             const t = Math.sqrt(spend / maxSpend);
             return `color-mix(in oklch, var(--brand-200), var(--brand-800) ${Math.round(t * 100)}%)`;
           },
         }}
-        // One connected journey line through every stop.
         routes={
           stops.length >= 2
             ? [{ id: "journey", stops: coordinates, dashed: true, opacity: 0.7 }]

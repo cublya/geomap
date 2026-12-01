@@ -1,4 +1,3 @@
-// Score choropleth with hover tooltip, selection and camera controls.
 import * as React from "react";
 import {
   GeoMap,
@@ -11,9 +10,7 @@ import world110 from "@cublya/world-atlas/countries-110m.json";
 
 const world = prepareCountries(world110 as unknown as Topology, { exclude: ["AQ"] });
 
-// Your product owns scores and the color scale; the map only asks for a fill.
-// OKLCH by default for perceptually-even steps, with a hex fallback for
-// browsers that can't parse it (a bad color paints the shape black, not the hex).
+// OKLCH steps with a hex fallback: a color the browser can't parse paints the shape black, not the hex.
 const supportsOklch =
   typeof CSS !== "undefined" &&
   typeof CSS.supports === "function" &&
@@ -27,11 +24,11 @@ const BINS = [
   paint("oklch(0.632 0.088 187)", "#3f9b93"),
   paint("oklch(0.503 0.083 189)", "#12736e"),
 ];
-declare function scoreOf(alpha2: string | null): number | null; // 0–100, from your data
+declare function scoreOf(alpha2: string | null): number | null;
 
 function fillFor(alpha2: string | null): string | undefined {
   const score = scoreOf(alpha2);
-  if (score == null) return undefined; // renders in the muted "no data" tone
+  if (score == null) return undefined;
   return BINS[Math.min(BINS.length - 1, Math.floor((score / 100) * BINS.length))];
 }
 
@@ -43,8 +40,6 @@ export function ChoroplethMap() {
   return (
     <div style={{ position: "relative", height: "100%" }}>
       <GeoMap
-        // The package defaults to preset="none" (nothing painted); opt into a
-        // complete out-of-the-box look with one prop.
         preset="light"
         projection="mercator"
         // Move the antimeridian seam into the Bering Sea so Russia renders whole.
@@ -56,7 +51,7 @@ export function ChoroplethMap() {
           selectedId,
           onSelect: (c) => {
             setSelectedId(c?.id ?? null);
-            if (c) camera.fitTo(c); // fly to the clicked country
+            if (c) camera.fitTo(c);
           },
           onHover: setHover,
         }}
