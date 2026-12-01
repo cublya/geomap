@@ -5,6 +5,10 @@ export interface ViewBoxSize {
   height: number;
 }
 
+/**
+ * Convert client coordinates to viewBox coordinates, assuming
+ * preserveAspectRatio="xMidYMid meet" (the components' default).
+ */
 export function clientToViewBox(
   element: Element,
   viewBox: ViewBoxSize,
@@ -20,6 +24,7 @@ export function clientToViewBox(
 }
 
 export interface GestureHandlers {
+  /** Deltas in viewBox units. */
   onDrag: (dx: number, dy: number) => void;
   /** Velocity in viewBox units per frame, from the last move (for inertia). */
   onDragEnd?: (velocity: [number, number]) => void;
@@ -33,6 +38,7 @@ export interface PointerGestureOptions {
   wheelZoom: boolean;
   viewBox: ViewBoxSize;
   handlers: GestureHandlers;
+  /** Set true while dragging so layers can suppress hover/click side effects. */
   isDraggingRef: RefObject<boolean>;
 }
 
@@ -45,6 +51,11 @@ interface TrackedPointer {
   clientY: number;
 }
 
+/**
+ * Mouse/touch/pen gestures on an SVG element: drag (with deferred pointer
+ * capture so plain taps still click child paths), two-pointer pinch zoom, and
+ * non-passive wheel zoom.
+ */
 export function usePointerGestures(
   elementRef: RefObject<HTMLElement | SVGSVGElement | null>,
   { enabled, wheelZoom, viewBox, handlers, isDraggingRef }: PointerGestureOptions,

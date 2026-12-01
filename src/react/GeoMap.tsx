@@ -57,7 +57,9 @@ export interface GeoMapProps<TMarker = unknown, TRoute = unknown, TLive = unknow
   /** Flat projection: a named kind or a factory receiving the viewBox size. */
   projection?: ProjectionInput;
   projectionOptions?: FlatProjectionOptions;
+  /** Camera handle from `useMapCamera()`; omitted → internal uncontrolled camera. */
   camera?: MapCamera;
+  /** Declarative refit whenever the value changes; `camera.fitTo` is the imperative twin. */
   fit?: FitTarget;
   /** Animation curve for the declarative `fit`. `"arc"` (default) zooms out/pans/zooms in; `"linear"` interpolates directly. */
   fitCurve?: FlyCurve;
@@ -67,7 +69,9 @@ export interface GeoMapProps<TMarker = unknown, TRoute = unknown, TLive = unknow
   graticule?: boolean;
   /** Colour mode: "none" (default, unstyled) | "light" | "dark". */
   preset?: GeoPreset;
+  /** Fill palette over the mode: "filled" | "minimal". Border behaviour is `countries.outline`. */
   palette?: GeoPalette;
+  /** Partial token overrides applied over the preset. */
   theme?: Partial<GeoTheme>;
   /** viewBox size; the SVG itself fills its container. */
   width?: number;

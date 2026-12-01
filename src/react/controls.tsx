@@ -7,14 +7,18 @@ import {
 } from "../theme";
 import { useControlSurface } from "./use-control-surface";
 
+/** Structural subset shared by MapCamera and GlobeCamera. */
 export interface CameraControlsHandle {
   zoomIn(): void;
   zoomOut(): void;
   reset(): void;
 }
 
+/** Per-part class hooks, the seam for Tailwind (or any utility CSS). */
 export interface GeoControlsClassNames {
+  /** The outer group (the button cluster / pill container). */
   root?: string;
+  /** Applied to every button. */
   button?: string;
   /** Applied to the zoom-in button only (after `button`). */
   zoomIn?: string;
@@ -26,12 +30,22 @@ export interface GeoControlsClassNames {
   fullscreen?: string;
 }
 
+/**
+ * Per-glyph render slots for {@link GeoControls}. Provide any subset to swap the
+ * built-in inline SVG icons for your own nodes (an icon-library component, an
+ * `<img>`, an emoji, …); unset slots keep the defaults. The package pulls in no
+ * icon dependency; you bring the nodes.
+ *
+ * Slots are keyed per *glyph* so the fullscreen toggle stays correct:
+ * `fullscreenEnter` shows while not fullscreen, `fullscreenExit` while fullscreen.
+ */
 export interface GeoControlsIcons {
   zoomIn?: React.ReactNode;
   zoomOut?: React.ReactNode;
   reset?: React.ReactNode;
   /** Fullscreen button while not fullscreen (press → enter). */
   fullscreenEnter?: React.ReactNode;
+  /** Fullscreen button while fullscreen (press → exit). */
   fullscreenExit?: React.ReactNode;
 }
 
@@ -44,29 +58,78 @@ export interface GeoControlButtonSlot {
   button: React.ReactElement<React.ButtonHTMLAttributes<HTMLButtonElement>>;
 }
 
+/** Which surface {@link GeoViewToggle} / `<GeoView>` is showing. */
 export const GeoViewMode = {
   Map: "map",
   Globe: "globe",
 } as const;
 export type GeoViewMode = (typeof GeoViewMode)[keyof typeof GeoViewMode];
 
+/**
+ * The element to toggle into fullscreen, usually the map's wrapping element.
+ * Pass a ref (the common case), the element itself, or a getter.
+ */
 export type FullscreenTarget =
   | React.RefObject<HTMLElement | null>
   | HTMLElement
   | (() => HTMLElement | null);
 
 export interface GeoControlsProps {
+  /**
+   * Drives the zoom-in / zoom-out / reset buttons. Omit it (e.g. on a static
+   * choropleth with no camera) to render a fullscreen-only cluster; pass
+   * `fullscreen` for that button to appear.
+   */
   camera?: CameraControlsHandle;
+  /**
+   * Match the map's preset for a consistent look; default "none" renders bare,
+   * style-free buttons so your own CSS/Tailwind owns 100% of the look.
+   */
   preset?: GeoPreset;
+  /** Match the map's styling variant. Defaults to "filled". */
   palette?: GeoPalette;
+  /** Partial token overrides applied over the preset. */
   theme?: Partial<GeoTheme>;
+  /** Stack direction of the button cluster. Defaults to "vertical". */
   orientation?: "vertical" | "horizontal";
+  /**
+   * How the buttons sit together:
+   *   • `separate` (default): each button is its own rounded, shadowed tile
+   *     with a small gap between them (the modern map-control look).
+   *   • `segmented`: the buttons join into a single pill with hairline
+   *     dividers and a shared shadow.
+   */
   layout?: "separate" | "segmented";
+  /**
+   * Add a fullscreen toggle as the last button. Pass the element to make
+   * fullscreen (typically a ref to the map's wrapper); omit to hide the button.
+   * Uses the Fullscreen API and reflects the current state on
+   * `aria-pressed` / `data-geomap-fullscreen`.
+   */
   fullscreen?: FullscreenTarget;
+  /**
+   * Per-part class hooks for Tailwind / utility CSS. Combine with `preset="none"`
+   * for full control (no inline styles to fight), or layer over a preset to tweak.
+   */
   classNames?: GeoControlsClassNames;
+  /**
+   * Replace the built-in inline SVG glyphs with your own nodes, per glyph. Any
+   * unset slot keeps the default icon. See {@link GeoControlsIcons}.
+   */
   icons?: GeoControlsIcons;
+  /**
+   * Wrap each rendered button, for example with a design-system tooltip trigger.
+   * The provided `button` is the real control button with behavior, labels, and
+   * state already wired.
+   */
   wrapButton?: (slot: GeoControlButtonSlot) => React.ReactNode;
+  /**
+   * Mirror each accessible label into a native browser title. Defaults to `true`
+   * unless `wrapButton` is provided, where it defaults to `false` to avoid
+   * duplicate browser and design-system tooltips.
+   */
   nativeTitle?: boolean;
+  /** Convenience alias for `classNames.root`; both are applied. */
   className?: string;
   style?: React.CSSProperties;
   labels?: {
@@ -126,6 +189,22 @@ function Icon({ kind }: { kind: IconKind }) {
 const CONTROL_SHADOW =
   "0 1px 2px oklch(0.15 0.02 260 / 0.12), 0 6px 16px oklch(0.15 0.02 260 / 0.1)";
 
+/**
+ * Zoom-in / zoom-out / reset button cluster. By default the buttons render as
+ * `separate` rounded, shadowed tiles; pass `layout="segmented"` to join them
+ * into a single pill with hairline dividers. Icons are crisp inline SVG.
+ *
+ * Styling model (pick one, or mix):
+ *   • `preset` → complete look out of the box via inline token styles, no CSS
+ *     import required. Import `@cublya/geomap/styles.css` to add hover/focus polish.
+ *   • `classNames` → per-part Tailwind/utility classes. Pair with `preset="none"`
+ *     so nothing is inlined and your classes win outright.
+ *   • `preset="none"` alone → headless: no inline styles, just the semantic
+ *     `.geomap-controls*` classes plus `data-geomap-part` / `data-geomap-layout`
+ *     hooks for raw CSS.
+ *
+ * Position it via `className`/`style`; it renders in normal flow.
+ */
 export function GeoControls({
   camera,
   preset = GeoPreset.None,
@@ -291,8 +370,11 @@ export function GeoControls({
   );
 }
 
+/** Per-part class hooks for {@link GeoViewToggle}. */
 export interface GeoViewToggleClassNames {
+  /** The pill container (the radiogroup). */
   root?: string;
+  /** Applied to both options. */
   option?: string;
   /** The flat-map option only (after `option`). */
   map?: string;
@@ -315,7 +397,9 @@ export interface GeoViewToggleOptionSlot {
 }
 
 export interface GeoViewToggleProps {
+  /** The surface currently shown. */
   mode: GeoViewMode;
+  /** Called with the chosen surface when an option is pressed. */
   onModeChange: (mode: GeoViewMode) => void;
   /** Match the map's preset for a consistent look; default "none" renders bare. */
   preset?: GeoPreset;
@@ -324,14 +408,37 @@ export interface GeoViewToggleProps {
   /** Lay the two options in a row (default) or a column. */
   orientation?: "horizontal" | "vertical";
   classNames?: GeoViewToggleClassNames;
+  /** Convenience alias for `classNames.root`; both are applied. */
   className?: string;
+  /** Replace the built-in map/globe glyphs with your own nodes. */
   icons?: GeoViewToggleIcons;
+  /**
+   * Wrap each rendered option, for example with a design-system tooltip trigger.
+   * The provided `option` is the real radio button with behavior, labels, and
+   * active state already wired.
+   */
   wrapOption?: (slot: GeoViewToggleOptionSlot) => React.ReactNode;
+  /**
+   * Mirror each accessible label into a native browser title. Defaults to `true`
+   * unless `wrapOption` is provided, where it defaults to `false` to avoid
+   * duplicate browser and design-system tooltips.
+   */
   nativeTitle?: boolean;
   style?: React.CSSProperties;
   labels?: { map?: string; globe?: string };
 }
 
+/**
+ * A segmented map⇄globe switch: two always-visible icon options (flat map and
+ * globe) in a single pill, the active one highlighted, an ARIA `radiogroup`.
+ * `<GeoView>` renders this for you; use it standalone to drive your own
+ * `GeoMap`/`GeoGlobe` swap.
+ *
+ * Same styling model as {@link GeoControls}: `preset`/`theme` for a complete
+ * inline look, `classNames` slots for Tailwind/utility CSS, or `preset="none"`
+ * (headless) for just the semantic classes + `data-geomap-*` hooks
+ * (`data-geomap-active` marks the selected option).
+ */
 export function GeoViewToggle({
   mode,
   onModeChange,

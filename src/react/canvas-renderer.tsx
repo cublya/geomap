@@ -161,6 +161,7 @@ function drawPattern(
       ctx.stroke();
     }
   } else {
+    // Dots sit on a global lattice so the grid stays aligned between neighbouring countries.
     const { spacing, radius, offset } = PATTERN_DEFAULTS.dots;
     const startX = offset + Math.ceil((x0 - offset) / spacing) * spacing;
     const startY = offset + Math.ceil((y0 - offset) / spacing) * spacing;
@@ -298,6 +299,7 @@ function drawMarkers<T>(
       ctx.arc(position[0], position[1], r + MARKER_DEFAULTS.selectedRingGap * counterScale, 0, Math.PI * 2);
       ctx.fill();
     }
+    // Keeps the existing paint order when no dot-casing fields are used.
     const stroke = marker.stroke ?? theme.halo;
     if (marker.stroke === undefined && marker.strokeWidth === undefined) {
       if (theme.halo && applyStroke(ctx, resolve, theme.halo)) {
@@ -568,6 +570,7 @@ export function CanvasRenderer<TMarker = unknown, TRoute = unknown, TLive = unkn
     ctx.clearRect(0, 0, width, height);
 
     const resolve = makeColorResolver(canvas);
+    // Line widths are counter-scaled so they stay device-constant under the map's ctx transform.
     const counterScale = mode === "map" ? context.counterScale : 1;
 
     if (mode === "map") {

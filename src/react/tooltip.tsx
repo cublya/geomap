@@ -7,6 +7,13 @@ import {
 } from "../theme";
 import { useControlSurface } from "./use-control-surface";
 
+/**
+ * How the leading flag is rendered. `"none"` (default) draws nothing. All the
+ * non-emoji styles are vendor-agnostic: `"image"` builds an `<img src>` (any CDN
+ * via {@link GeoTooltipProps.flagSrc}) and `"icon"` builds a `<span className>`
+ * for CSS icon fonts like flag-icons / circle-flags (any convention via
+ * {@link GeoTooltipProps.flagClassName}).
+ */
 export const GeoFlagStyle = {
   None: "none",
   Emoji: "emoji",
@@ -22,20 +29,71 @@ const defaultFlagSrc = (alpha2: string) => `https://flagcdn.com/${alpha2}.svg`;
 const defaultFlagClassName = (alpha2: string) => `fi fi-${alpha2}`;
 
 export interface GeoTooltipProps {
+  /**
+   * Client (viewport) coordinates; pass `hover.point` from `countries.onHover`.
+   * Null/undefined renders nothing.
+   */
   point: [number, number] | null | undefined;
+  /**
+   * Match the map's preset for a consistent look; default "none" renders a
+   * bare positioned div so your CSS/Tailwind owns the surface.
+   */
   preset?: GeoPreset;
+  /** Match the map's styling variant. Defaults to "filled". */
   palette?: GeoPalette;
+  /** Partial token overrides applied over the preset. */
   theme?: Partial<GeoTheme>;
+  /**
+   * Country ISO 3166-1 alpha-2 code (e.g. `hover.country.id`) to render a
+   * leading flag before the content. Any case; ignored if not two letters.
+   * Off unless {@link flagStyle} or {@link renderFlag} is set.
+   */
   flag?: string;
+  /**
+   * How to draw the {@link flag}. Defaults to `"none"`. Every style is
+   * vendor-agnostic; geomap takes no icon dependency:
+   *   • `"emoji"`: regional-indicator emoji, zero dependencies and no network.
+   *     Note: Chrome on Windows shows the letters (e.g. "US") instead of a flag;
+   *     use `"icon"`/`"image"`/{@link renderFlag} if that matters.
+   *   • `"icon"`: a `<span>` for a CSS icon font (flag-icons, circle-flags, …).
+   *     The class defaults to flag-icons' `fi fi-{cc}`; override with
+   *     {@link flagClassName} for any other library. You supply that library's CSS.
+   *   • `"image"`: an `<img>` whose src defaults to flagcdn.com; point at any
+   *     CDN (or your own assets) with {@link flagSrc}. A network request, opt-in.
+   */
   flagStyle?: GeoFlagStyle;
+  /**
+   * Build the `<img src>` for `flagStyle="image"` from the lowercased alpha-2
+   * code. Defaults to `https://flagcdn.com/{cc}.svg`. Use it to swap in any
+   * flag CDN/icon set (e.g. circle-flags) or self-hosted assets.
+   */
   flagSrc?: (alpha2: string) => string;
+  /**
+   * Build the `<span className>` for `flagStyle="icon"` from the lowercased
+   * alpha-2 code. Defaults to `fi fi-{cc}` (flag-icons); return whatever class
+   * your icon-font library expects.
+   */
   flagClassName?: (alpha2: string) => string;
+  /**
+   * Escape hatch: render the flag yourself from the lowercased alpha-2 code.
+   * Overrides {@link flagStyle}, so you can drop in a React flag-component
+   * library (country-flag-icons, react-circle-flags, …) or anything else without
+   * geomap taking a hard dependency, e.g.
+   * `renderFlag={(cc) => <span className={`fi fi-${cc}`} />}`.
+   */
   renderFlag?: (alpha2: string) => React.ReactNode;
   children?: React.ReactNode;
+  /** Class hook for Tailwind / utility CSS (applied after the base class). */
   className?: string;
   style?: React.CSSProperties;
 }
 
+/**
+ * Convert an ISO 3166-1 alpha-2 code to its regional-indicator flag emoji.
+ * Returns `""` for anything that isn't two ASCII letters. Zero dependencies,
+ * no assets, no network, the batteries-included path for {@link GeoTooltip}'s
+ * `flagStyle="emoji"`.
+ */
 export function flagEmoji(alpha2: string): string {
   const cc = alpha2.trim().toUpperCase();
   if (!/^[A-Z]{2}$/.test(cc)) return "";
@@ -80,6 +138,14 @@ function flagNodeFor(
   return null;
 }
 
+/**
+ * Hover tooltip positioned above the pointer.
+ *
+ * Positioning is always inline (it must follow the cursor). With a `preset` the
+ * surface (background, ink, border, shadow) is complete without any CSS import.
+ * Use `preset="none"` + `className` (e.g. Tailwind) to own the surface yourself;
+ * target `.geomap-tooltip` / `[data-geomap-part="tooltip"]` for raw CSS.
+ */
 export function GeoTooltip({
   point,
   preset = GeoPreset.None,

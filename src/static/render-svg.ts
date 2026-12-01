@@ -24,6 +24,11 @@ export interface StaticMapOptions {
   countries?: {
     data: CountrySet;
     fill?: (country: PreparedCountry) => string | undefined;
+    /**
+     * Border behaviour, matching `<GeoMap>`'s `countries.outline`: a bare mode
+     * (`"line" | "gap" | "raised" | "none"`), a full style, or a per-country
+     * callback. Default `"line"`.
+     */
     outline?: Outline | ((country: PreparedCountry) => Outline | undefined);
   };
   markers?: GeoMarker[];
@@ -35,9 +40,15 @@ export interface StaticMapOptions {
   graticule?: boolean;
   /** Colour mode, same as the components. Default "none" (unstyled). */
   preset?: GeoPreset;
+  /** Fill palette over the mode: "filled" | "minimal". Border behaviour is `countries.outline`. */
   palette?: GeoPalette;
-  /** Preset values are `var(--geomap-*, fallback)`; standalone SVGs resolve to the fallback. */
+  /**
+   * Partial token overrides over the preset. Preset values are
+   * `var(--geomap-*, fallback)`; standalone SVGs resolve to the fallback,
+   * so exports render correctly outside any page context.
+   */
   theme?: Partial<GeoTheme>;
+  /** Painted behind everything; use a concrete color for share images. */
   background?: string;
 }
 
@@ -50,6 +61,12 @@ export function escapeXml(text: string): string {
     .replaceAll("'", "&apos;");
 }
 
+/**
+ * Render a flat map to a standalone SVG string (no React, no DOM). The same
+ * geometry pipeline as `<GeoMap>`, so exports match on-screen maps exactly.
+ * Pass concrete colors in `theme`/`background`;
+ * `var(--token)` cannot resolve outside a page.
+ */
 export function renderStaticMapSvg(options: StaticMapOptions): string {
   const {
     width,

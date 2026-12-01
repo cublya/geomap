@@ -26,14 +26,18 @@ export interface GlobeCamera {
   subscribe(listener: () => void): () => void;
   getView(): GlobeView;
   set(view: Partial<GlobeView>): void;
+  /** Rotate by a delta in degrees (drag steps, inertia, keyboard). */
   rotateBy(dLambda: number, dPhi: number): void;
   zoomIn(): void;
   zoomOut(): void;
   zoomTo(zoom: number): void;
   flyTo(target: Partial<GlobeView>, options?: FlyToOptions): void;
+  /** Rotate a coordinate to face the camera. */
   focus(coordinate: Coordinate, options?: { zoom?: number } & FlyToOptions): void;
+  /** Frame a set of coordinates: rotate to their spherical centroid, zoom to fit. */
   fitTo(coordinates: Coordinate[], options?: FitOptions): void;
   reset(options?: FlyToOptions): void;
+  /** Start an inertial spin with per-frame degree velocities. */
   startInertia(velocity: [number, number]): void;
   stopAnimations(): void;
   readonly minZoom: number;

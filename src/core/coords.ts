@@ -25,6 +25,7 @@ export function haversineKm(a: Coordinate, b: Coordinate): number {
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
+/** Initial bearing from a to b: degrees, 0 = north, clockwise. */
 export function bearingBetween(a: Coordinate, b: Coordinate): number {
   const [lon1, lat1] = toLonLat(a);
   const [lon2, lat2] = toLonLat(b);
@@ -51,6 +52,7 @@ function toLonLatFromVector([x, y, z]: [number, number, number]): LonLat {
   return [Math.atan2(y, x) * DEG, Math.atan2(z, Math.hypot(x, y)) * DEG];
 }
 
+/** Spherical linear interpolation along the great circle from a (t=0) to b (t=1). */
 export function interpolateGreatCircle(a: Coordinate, b: Coordinate, t: number): LonLat {
   const p = toLonLat(a);
   const q = toLonLat(b);
@@ -68,6 +70,7 @@ export function interpolateGreatCircle(a: Coordinate, b: Coordinate, t: number):
   ]);
 }
 
+/** n + 1 points sampled along the great circle from a to b. */
 export function greatCirclePoints(a: Coordinate, b: Coordinate, n = 64): LonLat[] {
   const points: LonLat[] = [];
   for (let i = 0; i <= n; i++) points.push(interpolateGreatCircle(a, b, i / n));
@@ -93,6 +96,7 @@ export function geographicBounds(coords: readonly Coordinate[]): GeoBounds {
   ];
 }
 
+/** Mean position of coordinates on the sphere (3D vector average). */
 export function sphericalCentroid(coords: readonly Coordinate[]): LonLat {
   let x = 0;
   let y = 0;
@@ -108,6 +112,7 @@ export function sphericalCentroid(coords: readonly Coordinate[]): LonLat {
   return toLonLatFromVector([x / len, y / len, z / len]);
 }
 
+/** Shortest signed angular difference from a to b, in degrees (-180, 180]. */
 export function shortestAngleDelta(a: number, b: number): number {
   let d = (b - a) % 360;
   if (d > 180) d -= 360;

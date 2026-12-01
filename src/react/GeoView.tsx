@@ -38,11 +38,17 @@ export interface GeoViewProps<TMarker = unknown, TRoute = unknown, TLive = unkno
   renderMarker?: MarkersLayerProps<TMarker>["renderMarker"];
   routes?: GeoRoute<TRoute>[];
   live?: LiveLayerComponentProps<TLive>;
+  /** Controlled surface. Provide with `onModeChange`; omit to run uncontrolled. */
   mode?: GeoViewMode;
+  /** Initial surface when uncontrolled. Defaults to "map". */
   defaultMode?: GeoViewMode;
+  /** Called with the next surface whenever the view toggle is pressed. */
   onModeChange?: (mode: GeoViewMode) => void;
+  /** Reuse an external flat-map camera; omitted → an internal one is created. */
   mapCamera?: MapCamera;
+  /** Reuse an external globe camera; omitted → an internal one is created. */
   globeCamera?: GlobeCamera;
+  /** Declarative framing forwarded to whichever surface is active. */
   fit?: FitTarget;
   interactive?: boolean;
   wheelZoom?: boolean;
@@ -56,20 +62,45 @@ export interface GeoViewProps<TMarker = unknown, TRoute = unknown, TLive = unkno
   inertia?: boolean;
   /** Globe only: idle auto-rotation in deg/s. Ignored on the map. */
   autoRotate?: number;
+  /** Colour mode shared by both surfaces and the controls. */
   preset?: GeoPreset;
   palette?: GeoPalette;
   theme?: Partial<GeoTheme>;
   width?: number;
   height?: number;
+  /** Rendering backend for the active surface. Defaults to SVG. */
   renderer?: GeoRenderer;
+  /**
+   * The overlaid map⇄globe {@link GeoViewToggle}. `true` (default) renders the
+   * segmented switch top-left matching the preset; pass a partial
+   * {@link GeoViewToggleProps} to reposition/restyle; `false` to render none and
+   * drive the switch yourself via `mode`/`onModeChange`.
+   */
   toggle?: boolean | Partial<GeoViewToggleProps>;
+  /**
+   * The overlaid zoom/reset cluster. `true` (default) renders it bottom-right
+   * matching the preset; pass a partial {@link GeoControlsProps} to
+   * reposition/restyle; `false` to render none.
+   */
   controls?: boolean | Partial<GeoControlsProps>;
   className?: string;
   style?: React.CSSProperties;
   "aria-label"?: string;
+  /** Custom layers rendered inside the active surface's projection context. */
   children?: React.ReactNode;
 }
 
+/**
+ * A single map that flips between a flat {@link GeoMap} and an orthographic
+ * {@link GeoGlobe}, with a built-in segmented {@link GeoViewToggle}. The two
+ * surfaces keep independent cameras, but the geographic centre and (range-scaled)
+ * zoom carry across the switch, so flipping stays put instead of snapping home.
+ *
+ * Uncontrolled by default (`defaultMode`); pass `mode` + `onModeChange` to drive
+ * it. Shared data (`countries`/`markers`/`routes`/`live`) and theming forward to
+ * whichever surface is active; `projection*` apply only on the map and
+ * `inertia`/`autoRotate` only on the globe.
+ */
 export function GeoView<TMarker = unknown, TRoute = unknown, TLive = unknown>({
   countries,
   markers,

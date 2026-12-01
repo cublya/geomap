@@ -45,7 +45,9 @@ export interface GeoGlobeProps<TMarker = unknown, TRoute = unknown, TLive = unkn
   renderMarker?: MarkersLayerProps<TMarker>["renderMarker"];
   routes?: GeoRoute<TRoute>[];
   live?: LiveLayerComponentProps<TLive>;
+  /** Camera handle from `useGlobeCamera()`; omitted → internal uncontrolled camera. */
   camera?: GlobeCamera;
+  /** Declarative framing: rotate/zoom to the target whenever the value changes. */
   fit?: FitTarget;
   interactive?: boolean;
   wheelZoom?: boolean;
@@ -57,7 +59,9 @@ export interface GeoGlobeProps<TMarker = unknown, TRoute = unknown, TLive = unkn
   graticule?: boolean;
   /** Colour mode: "none" (default, unstyled) | "light" | "dark". */
   preset?: GeoPreset;
+  /** Fill palette over the mode: "filled" | "minimal". Border behaviour is `countries.outline`. */
   palette?: GeoPalette;
+  /** Partial token overrides applied over the preset. */
   theme?: Partial<GeoTheme>;
   width?: number;
   height?: number;

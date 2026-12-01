@@ -11,6 +11,7 @@ function rowToCountry([alpha2, alpha3, numeric, name]: IsoRow): IsoCountry {
   return { alpha2, alpha3, numeric, name };
 }
 
+/** Accent-, case- and punctuation-insensitive name key. */
 export function normalizeName(name: string): string {
   return name
     .normalize("NFD")
@@ -107,6 +108,10 @@ for (const [name, alpha2] of Object.entries(NAME_OVERRIDES)) {
   if (country && !byName.has(name)) byName.set(name, country);
 }
 
+/**
+ * Look up a country by ISO alpha-2, alpha-3 or numeric code (any case; numbers
+ * accepted and zero-padded).
+ */
 export function lookupIso(code: string | number): IsoCountry | undefined {
   const raw = String(code).trim();
   if (/^\d+$/.test(raw)) return byNumeric.get(raw.padStart(3, "0"));
@@ -116,6 +121,10 @@ export function lookupIso(code: string | number): IsoCountry | undefined {
   return undefined;
 }
 
+/**
+ * Resolve a display name (ISO English short name or a Natural Earth atlas name)
+ * to an ISO country.
+ */
 export function resolveCountryName(name: string): IsoCountry | undefined {
   return byName.get(normalizeName(name));
 }

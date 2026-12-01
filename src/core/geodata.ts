@@ -13,7 +13,12 @@ export type CountrySource =
 export interface PrepareCountriesOptions {
   /** TopoJSON object name; default "countries" (`@cublya/world-atlas` convention). */
   object?: string;
+  /** Codes/ids/names to drop, e.g. ["AQ"] to remove Antarctica. */
   exclude?: string[];
+  /**
+   * Editorial geometry adjustments (border reassignments, merges) applied before
+   * identity resolution. The package ships none.
+   */
   patchFeatures?: (features: CountryFeature[]) => CountryFeature[];
 }
 
@@ -124,6 +129,10 @@ function mergeCountries(a: PreparedCountry, b: PreparedCountry): PreparedCountry
   };
 }
 
+/**
+ * Convert a TopoJSON topology (e.g. `@cublya/world-atlas`) or GeoJSON FeatureCollection
+ * into a {@link CountrySet} with resolved ISO identity, centroids and bounds.
+ */
 export function prepareCountries(
   source: CountrySource,
   options: PrepareCountriesOptions = {},

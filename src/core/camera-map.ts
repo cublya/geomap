@@ -15,6 +15,13 @@ export interface MapCameraOptions {
   maxZoom?: number;
 }
 
+/**
+ * How a fly/fit animates between two views:
+ * - `"arc"` (default): Van Wijk smooth zoom-and-pan: far jumps zoom out, travel,
+ *   then zoom back in, so you never slide across the world at full zoom.
+ * - `"linear"`: a direct path: pan the centre straight to the target while the
+ *   zoom eases along a geometric (perceptually even) ramp.
+ */
 export const FlyCurve = {
   Arc: "arc",
   Linear: "linear",
@@ -39,6 +46,10 @@ export type FitTarget =
   | GeoBounds
   | PreparedCountry;
 
+/**
+ * Stable string key for a {@link FitTarget}, for change-detection on the
+ * declarative `fit` prop so a refit effect fires only when the target changes.
+ */
 export function fitKey(fit: FitTarget | undefined): string {
   if (fit === undefined) return "";
   if (typeof fit === "string") return fit;
