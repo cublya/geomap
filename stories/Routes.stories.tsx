@@ -58,8 +58,6 @@ export const MultiStop: Story = {
         routes={[
           {
             id: "world-tour",
-            // One continuous itinerary; consecutive stops joined by great circles
-            // (crosses the antimeridian between Sydney and Rio).
             stops: [vie!, nbo!, syd!, gig!, nyc!, tyo!].map((c) => c.coordinates),
             width: 1.6,
           },

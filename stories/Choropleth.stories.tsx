@@ -78,7 +78,6 @@ export const Selection: Story = {
       expect(canvasElement.textContent).toContain("Selected: Brazil (BRA)");
       expect(canvasElement.querySelector('path[data-country="br"][data-selected]')).toBeTruthy();
     });
-    // Ocean click clears the selection.
     await userEvent.click(canvasElement.querySelector("svg")!);
     await waitFor(() => expect(canvasElement.textContent).toContain("Nothing selected"));
   },

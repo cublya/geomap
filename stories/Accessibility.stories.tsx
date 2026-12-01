@@ -118,9 +118,6 @@ export const HoverAnimation: Story = {
           data: world,
           // Interactive so the highlight tracks; onSelect is a no-op here.
           onSelect: () => {},
-          // Tune the fade: a longer, eased transition of the `landHover` overlay.
-          // Pass `hover={false}` for the classic instant highlight; the fade also
-          // snaps automatically under prefers-reduced-motion.
           hover: { durationMs: 260, easing: "cubic-bezier(0.4, 0, 0.2, 1)" },
         }}
         aria-label="Map whose hover highlight fades in and out"
