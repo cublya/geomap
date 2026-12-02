@@ -231,8 +231,6 @@ export function GeoMap<TMarker = unknown, TRoute = unknown, TLive = unknown>({
     [projection, path, width, height, project, view.zoom, theme, patternBase, landFilterId, landShadow],
   );
 
-  // Transform is derived directly from the projection so the first paint is
-  // correct even before the camera env attaches.
   const projectedCenter = projection(view.center) ?? [width / 2, height / 2];
   const tx = width / 2 - view.zoom * projectedCenter[0];
   const ty = height / 2 - view.zoom * projectedCenter[1];

@@ -27,7 +27,6 @@ const demoLayers = {
   ],
 };
 
-/** A labelled row of mutually-exclusive DemoButtons, one theming axis. */
 function Segmented<T extends string>({
   label,
   value,
@@ -83,8 +82,6 @@ const OUTLINES = [
 
 type MapTheme = React.ComponentProps<typeof GeoMap>["theme"];
 
-// Raised reads best on a lighter land palette, so it ships mode-specific
-// `theme` overrides that lift the land off a slightly darker ocean.
 const reliefTheme = (dark: boolean): MapTheme =>
   dark
     ? {
@@ -100,7 +97,6 @@ const reliefTheme = (dark: boolean): MapTheme =>
         landShadow: "oklch(0.2 0.01 90 / 0.32)",
       };
 
-/** Small chip label, reused for the per-map outline tag. */
 function Tag({ dark, children }: { dark: boolean; children: React.ReactNode }) {
   return (
     <div
@@ -121,12 +117,6 @@ function Tag({ dark, children }: { dark: boolean; children: React.ReactNode }) {
   );
 }
 
-/**
- * One interactive surface for the theming matrix: toggle the colour mode, fill
- * palette and `outline` behaviour independently and watch the one map update. A
- * choropleth fill is on by default so the border differences read clearly; flip
- * it off to judge the bare palette.
- */
 function Playground() {
   const [dark, setDark] = React.useState(false);
   const [palette, setPalette] = React.useState<GeoPalette>("filled");
@@ -243,11 +233,6 @@ export const Dark: Story = {
   },
 };
 
-/**
- * A single `outline` behaviour shown with a Light/Dark switch, so the border
- * look can be judged in both modes without a separate story per mode. Deterministic
- * default state (light) makes it a stable screenshot target.
- */
 function OutlineShowcase({
   outline,
   theme,
@@ -283,9 +268,6 @@ function OutlineShowcase({
     </Frame>
   );
 }
-
-// The border look is the orthogonal `outline` axis; these two showcase the
-// gap and raised behaviours with a Light/Dark switch.
 
 export const OutlineGap: Story = {
   name: "Outline: gap",
@@ -333,7 +315,6 @@ export const ComposedPreset: Story = {
       <GeoMap
         countries={{ data: world, onSelect: () => {} }}
         {...demoLayers}
-        // Exported preset objects compose: start from dark, swap accents.
         theme={{ ...presets.dark.filled, route: "oklch(0.8 0.1 150)", marker: "oklch(0.8 0.1 150)" }}
         aria-label="Dark preset composed with green accents"
       />
@@ -403,7 +384,6 @@ export const None: Story = {
   play: async ({ canvasElement }) => {
     await waitFor(() => {
       const country = canvasElement.querySelector("path[data-country]")!;
-      // The package emitted no fill; the story stylesheet owns everything.
       expect(country.getAttribute("fill")).toBeNull();
     });
   },

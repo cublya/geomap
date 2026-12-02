@@ -39,17 +39,11 @@ export const HighResolutionTopoJSON: Story = {
   },
 };
 
-// `CONTINENTS` is a plain GeoJSON FeatureCollection (see ./continents), one
-// dissolved MultiPolygon per continent, assembled locally from the world-atlas.
 const customSet = prepareCountries(CONTINENTS);
 
-// A lighter cyan-blue for Asia (distinct from Europe's deeper blue by lightness,
-// which survives the common colour-vision deficiencies) and a green for Oceania
-// (kept clearly apart from Africa's teal, as requested).
 const ASIA_BLUE = paint("oklch(0.7 0.1 232)", "#4fa6d6");
 const OCEANIA_GREEN = paint("oklch(0.62 0.12 150)", "#3f9d66");
 
-// Categorical, colour-blind-safe fill per continent (keyed by name).
 const CONTINENT_FILL: Record<string, string> = {
   "North America": CVD_GOLD,
   "South America": ACCENT_ALT,

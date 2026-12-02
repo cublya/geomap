@@ -81,17 +81,11 @@ export const Interactive: Story = {
   },
 };
 
-// The 10m atlas so small nations like Singapore are drawn (and highlightable);
-// the 110m atlas omits them entirely. `highlightId` overrides the country the
-// fill highlights when the fit target isn't the country itself.
 const FIT_REGIONS: { label: string; fit: FitTarget; highlightId?: string }[] = [
   { label: "World", fit: "world" },
   { label: "Brazil", fit: worldComplete.get("BR")! },
   { label: "Japan", fit: worldComplete.get("JP")! },
   { label: "Egypt", fit: worldComplete.get("EG")! },
-  // AU's real bounds reach Macquarie Island (~55°S, 159°E), which would frame a
-  // huge empty Southern Ocean, so fit the mainland + Tasmania box instead, but
-  // still highlight the whole AU shape.
   {
     label: "Australia",
     fit: [
@@ -108,13 +102,7 @@ const CURVES = ["arc", "linear"] as const;
 function DeclarativeFitDemo() {
   const [region, setRegion] = React.useState(1);
   const [curve, setCurve] = React.useState<(typeof CURVES)[number]>("arc");
-  // `fitTo` derives zoom from the target's projected span (zoom =
-  // width·coverage / span), so a small country zooms in more than a large one
-  // on its own. A generous maxZoom lets tiny nations like Singapore actually
-  // reach that zoom instead of being capped at the default 8.
   const camera = useMapCamera({ maxZoom: 120 });
-  // A country fit target carries its own id; "world"/bounds don't, so an
-  // explicit `highlightId` says what to fill for those.
   const active = FIT_REGIONS[region]!;
   const focused = active.fit;
   const focusedId =

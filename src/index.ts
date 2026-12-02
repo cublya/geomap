@@ -1,4 +1,3 @@
-// Types
 export type {
   Coordinate,
   CountriesLayerProps,
@@ -16,10 +15,8 @@ export type {
   Rotation,
 } from "./types";
 
-// String-union enums (companion objects + their derived types)
 export { CountryPattern, FlatProjectionKind } from "./types";
 
-// Presets & theme tokens
 export {
   cx,
   presets,
@@ -30,7 +27,6 @@ export {
   type ResolvedGeoTheme,
 } from "./theme";
 
-// Border behaviour (orthogonal to the colour preset)
 export {
   OutlineMode,
   resolveOutline,
@@ -39,7 +35,6 @@ export {
   type ResolvedOutline,
 } from "./core/outline";
 
-// Coordinates & spherical math
 export {
   angularDistance,
   bearingBetween,
@@ -52,11 +47,9 @@ export {
   toLonLat,
 } from "./core/coords";
 
-// ISO 3166-1 identity
 export { lookupIso, normalizeName, resolveCountryName, type IsoCountry } from "./core/iso";
 export { ISO_3166_1, type IsoRow } from "./core/iso-data";
 
-// Geodata preprocessing
 export {
   prepareCountries,
   type CountryFeature,
@@ -64,7 +57,6 @@ export {
   type PrepareCountriesOptions,
 } from "./core/geodata";
 
-// Projections
 export {
   configureGlobe,
   createFlatProjection,
@@ -75,7 +67,6 @@ export {
   type Size,
 } from "./core/projections";
 
-// Routes
 export {
   arcControlPoint,
   arcPath,
@@ -86,7 +77,6 @@ export {
   type ScreenPoint,
 } from "./core/routes";
 
-// Cameras (framework-free stores)
 export {
   createMapCamera,
   FlyCurve,
@@ -104,7 +94,6 @@ export {
   type GlobeView,
 } from "./core/camera-globe";
 
-// Animation primitives
 export {
   easeInOutQuad,
   prefersReducedMotion,
@@ -115,12 +104,10 @@ export {
   type TweenOptions,
 } from "./core/animation";
 
-// React components
 export { GeoMap, type GeoMapProps } from "./react/GeoMap";
 export { GeoGlobe, type GeoGlobeProps } from "./react/GeoGlobe";
 export { GeoView, type GeoViewProps } from "./react/GeoView";
 
-// React layers (for custom composition) & context
 export {
   CountriesLayer,
   GraticuleLayer,
@@ -133,7 +120,6 @@ export {
 } from "./react/layers";
 export { useGeo, type GeoContextValue } from "./react/geo-context";
 
-// Optional UI helpers (cosmetics live in the optional @cublya/geomap/styles.css)
 export {
   GeoControls,
   GeoViewMode,
@@ -157,7 +143,6 @@ export {
   type GeoTooltipProps,
 } from "./react/tooltip";
 
-// React hooks
 export {
   useGlobeCamera,
   useGlobeView,
@@ -167,7 +152,6 @@ export {
 export { usePrefersReducedMotion } from "./react/use-reduced-motion";
 export { clientToViewBox } from "./react/gestures";
 
-// Static output
 export {
   escapeXml,
   renderStaticMapSvg,

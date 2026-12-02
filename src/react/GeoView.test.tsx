@@ -65,7 +65,6 @@ describe("GeoView", () => {
       <GeoView preset="light" mode="map" onModeChange={onModeChange} countries={{ data: world }} />,
     );
     fireEvent.click(screen.getByRole("radio", { name: "Globe" }));
-    // Controlled: it reports the request but stays on the map until the prop changes.
     expect(onModeChange).toHaveBeenCalledWith("globe");
     expect(container.querySelector("svg.geomap-map")).toBeTruthy();
     rerender(
@@ -87,7 +86,6 @@ describe("GeoView", () => {
       />,
     );
     fireEvent.click(screen.getByRole("radio", { name: "Globe" }));
-    // Facing [30,40] means rotating the globe to [-30,-40].
     expect(globeCamera.getView().rotation[0]).toBeCloseTo(-30, 5);
     expect(globeCamera.getView().rotation[1]).toBeCloseTo(-40, 5);
   });
@@ -114,7 +112,6 @@ describe("GeoView", () => {
     const { rerender } = render(
       <GeoView preset="light" controls={false} countries={{ data: world }} />,
     );
-    // controls={false} drops the zoom cluster but keeps the view toggle.
     expect(screen.queryByRole("group", { name: "Map controls" })).toBeNull();
     expect(screen.getByRole("radiogroup", { name: "Map view" })).toBeTruthy();
     rerender(

@@ -100,7 +100,6 @@ export function flagEmoji(alpha2: string): string {
   return String.fromCodePoint(...[...cc].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65));
 }
 
-/** Resolve the leading flag node, or null when there's nothing to draw. */
 function flagNodeFor(
   flag: string | undefined,
   flagStyle: GeoFlagStyle,
@@ -204,9 +203,6 @@ export function GeoTooltip({
         children
       )}
       {styled && (
-        // A small caret anchors the surface to the cursor. It is a rotated
-        // square sharing the tooltip's fill; only its two lower borders show
-        // below the body, so it reads as a downward triangle.
         <span
           aria-hidden
           data-geomap-part="tooltip-caret"

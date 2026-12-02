@@ -5,11 +5,6 @@ import { geoCircle } from "d3-geo";
 import { GeoMap, useGeo, type Coordinate } from "@cublya/geomap";
 import { CITIES, Frame, paint, world } from "./support";
 
-// The overlay sits on two very different backdrops in the `light` preset:
-// near-black "ink" land and a pale cream page/ocean. A mid-tone accent washes
-// out over the cream, so the rings use a deeper vermillion (still the warm,
-// CVD-safe hue) that keeps contrast on both, and the label carries a
-// paper-colored halo so it stays legible where it crosses dark land.
 const RING = paint("oklch(0.52 0.2 40)", "#bd410f");
 const RING_HALO = paint("oklch(0.97 0.006 90)", "#f6f4ef");
 
@@ -37,10 +32,8 @@ function RangeRings({ center, radiiKm }: { center: Coordinate; radiiKm: number[]
   return (
     <g className="range-rings" pointerEvents="none">
       {radiiKm.map((km) => {
-        // d3-geo's geoCircle takes an angular radius in degrees.
         const radiusDeg = km / 111.32;
         const ring = geoCircle().center(centerLonLat).radius(radiusDeg)();
-        // Label each ring where it crosses the meridian due north of center.
         const label = project([centerLng, centerLat + radiusDeg]);
         return (
           <React.Fragment key={km}>

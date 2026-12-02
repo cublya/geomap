@@ -33,7 +33,6 @@ describe("createGlobeCamera", () => {
     const seen: number[] = [];
     camera.subscribe(() => seen.push(camera.view.rotation[0]));
     camera.flyTo({ rotation: [-170, 0, 0] }, { durationMs: 100 });
-    // Short path is +20° (170 → 190 ≡ -170), so lambda should only increase.
     for (const lambda of seen) expect(lambda).toBeGreaterThanOrEqual(170 - 1e-9);
     expect(camera.view.rotation[0]).toBeCloseTo(190, 3);
   });
