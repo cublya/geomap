@@ -9,7 +9,7 @@ export function PassportGlobe({
   visitedIds,
   wishlistIds,
 }: {
-  visitedIds: ReadonlySet<string>;
+  visitedIds: ReadonlySet<string>; // lowercase alpha-2
   wishlistIds: ReadonlySet<string>;
 }) {
   const camera = useGlobeCamera({ rotation: [-10, -18, 0] });

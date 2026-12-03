@@ -22,6 +22,7 @@ export default defineConfig({
   base,
   cleanUrls: true,
   lastUpdated: true,
+  // `hostname` must include the base path.
   sitemap: { hostname: `${origin}${base}` },
   transformPageData(pageData) {
     if (pageData.relativePath === "index.md") {

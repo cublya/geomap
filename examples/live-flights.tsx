@@ -17,7 +17,7 @@ interface Flight {
   number: string;
   origin: Coordinate;
   destination: Coordinate;
-  progress: number;
+  progress: number; // 0..1
   airborne: boolean;
 }
 

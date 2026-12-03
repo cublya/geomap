@@ -19,6 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          # Full history: the sitemap takes its dates from git.
           fetch-depth: 0
       - uses: actions/setup-node@v6
         with:

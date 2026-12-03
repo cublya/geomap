@@ -24,7 +24,7 @@ const BINS = [
   paint("oklch(0.632 0.088 187)", "#3f9b93"),
   paint("oklch(0.503 0.083 189)", "#12736e"),
 ];
-declare function scoreOf(alpha2: string | null): number | null;
+declare function scoreOf(alpha2: string | null): number | null; // 0-100
 
 function fillFor(alpha2: string | null): string | undefined {
   const score = scoreOf(alpha2);
