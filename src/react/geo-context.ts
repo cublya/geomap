@@ -34,10 +34,7 @@ export interface GeoContextValue {
   landShadow?: LandShadow;
 }
 
-// Guarded so importing the package in a React Server Component works: the
-// react-server build of React has no createContext, but server code only needs
-// the core exports (prepareCountries, renderStaticMapSvg, …); the components
-// themselves must render inside a client boundary anyway.
+// createContext is missing in the react-server build of React, and server code only needs the core exports.
 const GeoContext =
   typeof React.createContext === "function"
     ? React.createContext<GeoContextValue | null>(null)

@@ -3,11 +3,6 @@ import type { CountriesLayerProps, PreparedCountry } from "../types";
 import type { ResolvedGeoTheme } from "../theme";
 import { resolveOutline, type Outline, type ResolvedOutline } from "./outline";
 
-/**
- * The per-country styling inputs shared by every renderer. A subset of
- * {@link CountriesLayerProps} so the SVG layer, canvas renderer, and static SVG
- * export all resolve fill/outline/pattern the same way and can't drift apart.
- */
 type CountryStyleInput = Pick<
   CountriesLayerProps,
   "fill" | "outline" | "disabled" | "pattern"

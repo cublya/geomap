@@ -1,14 +1,3 @@
-// Renders the branded Open Graph / Twitter card as a 1200x630 PNG.
-//
-// The design mirrors the shared Cublya card convention (see
-// ../../cublya-agency/src/lib/og.tsx): a dark brand surface, a localized accent
-// glow, the project wordmark top-left, the host top-right, a large headline, a
-// subtitle, and pill chips along the bottom. Those cards are generated at build
-// time by next/og; these static docs sites have no such pipeline, so we render
-// the same layout once with headless Chromium and commit the PNG.
-//
-// Usage: node scripts/og/render-og.mjs
-// Requires Playwright's Chromium (already a geomap devDependency).
 
 import { chromium } from "playwright";
 import { fileURLToPath } from "node:url";
@@ -18,7 +7,6 @@ import { mkdirSync } from "node:fs";
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "../..");
 
-// Brand tokens shared by both sibling sites (see docs/styles.css).
 const INK = "#17251f";
 const SURFACE = "#111c16";
 const CREAM = "#f7f4ec";
@@ -26,7 +14,6 @@ const MUTED = "rgba(247, 244, 236, 0.62)";
 const ACCENT = "#e86538";
 const HAIRLINE = "rgba(247, 244, 236, 0.14)";
 
-/** The concentric-ring "orbit" mark, recolored for a dark surface. */
 function mark({ inner = ACCENT } = {}) {
   return `<svg width="52" height="52" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
     <circle cx="32" cy="32" r="20" fill="none" stroke="${CREAM}" stroke-width="4"/>

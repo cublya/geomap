@@ -78,7 +78,6 @@ const KEYBOARD_ROTATE_DEG = 12;
 function fitCoordinates(target: FitTarget): Coordinate[] {
   if (typeof target === "string") return [];
   if (Array.isArray(target)) {
-    // GeoBounds is [[w,s],[e,n]]; treat both shapes as coordinate lists.
     return target as Coordinate[];
   }
   const [[west, south], [east, north]] = target.bounds;
@@ -138,11 +137,7 @@ export function GeoGlobe<TMarker = unknown, TRoute = unknown, TLive = unknown>({
   const view = React.useSyncExternalStore(camera.subscribe, camera.getView, camera.getView);
 
   const zoom = Math.round(view.zoom * 100) / 100;
-  // Snap the frame so tween/inertia frames with sub-pixel deltas reuse the
-  // memoised projection/path. The step is derived from the
-  // on-screen pixels-per-degree, which grows with zoom, so the snap stays
-  // ~0.5px at every zoom level instead of a fixed 0.5° that visibly stepped
-  // (2.3px at zoom 1, ~14px zoomed in) and made the inertia tail freeze early.
+  // Snap the rotation step to ~0.5px per zoom level; a fixed 0.5° stepped visibly and froze the inertia tail.
   const pxPerDegree = (globe.baseScale * zoom * Math.PI) / 180;
   const rotationStep = pxPerDegree > 0 ? 0.5 / pxPerDegree : 0.5;
   const snap = (deg: number) => Math.round(deg / rotationStep) * rotationStep;
@@ -186,7 +181,6 @@ export function GeoGlobe<TMarker = unknown, TRoute = unknown, TLive = unknown>({
     },
   });
 
-  // Idle auto-rotation, paused during drags and disabled under reduced motion.
   React.useEffect(() => {
     if (!autoRotate || reducedMotion || typeof requestAnimationFrame !== "function") return;
     let frame = 0;

@@ -1,8 +1,6 @@
 "use client";
 
-// Client Component boundary: interactive maps need the browser. The package
-// ships no "use client" directive by design (its core is server-safe), so the
-// boundary lives here in the app.
+// The package ships no "use client" directive by design, so the boundary lives here.
 import * as React from "react";
 import { GeoControls, GeoMap, prepareCountries, useMapCamera } from "@cublya/geomap";
 import world110 from "world-atlas/countries-110m.json";

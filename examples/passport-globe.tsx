@@ -1,5 +1,3 @@
-// Passport-style: visited/wishlist state on a drag-rotatable globe with inertia,
-// with hatch/dot patterns so state never relies on colour alone.
 import * as React from "react";
 import { GeoGlobe, prepareCountries, useGlobeCamera } from "@cublya/geomap";
 import type { Topology } from "topojson-specification";
@@ -11,7 +9,7 @@ export function PassportGlobe({
   visitedIds,
   wishlistIds,
 }: {
-  visitedIds: ReadonlySet<string>; // lowercase alpha-2 ids, e.g. "jp"
+  visitedIds: ReadonlySet<string>; // lowercase alpha-2
   wishlistIds: ReadonlySet<string>;
 }) {
   const camera = useGlobeCamera({ rotation: [-10, -18, 0] });
@@ -21,8 +19,6 @@ export function PassportGlobe({
     <GeoGlobe
       camera={camera}
       inertia
-      // Start from the light preset (complete: ocean, borders, graticule, …),
-      // then override just the tokens that should follow the app's brand.
       preset="light"
       theme={{
         land: "var(--muted)",
@@ -42,7 +38,7 @@ export function PassportGlobe({
         selectedId,
         onSelect: (c) => {
           setSelectedId(c?.id ?? null);
-          if (c) camera.focus(c.centroid, { zoom: 1.8 }); // rotate country to camera
+          if (c) camera.focus(c.centroid, { zoom: 1.8 });
         },
       }}
       aria-label="Countries you have visited"

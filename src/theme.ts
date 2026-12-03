@@ -138,15 +138,6 @@ function withVars(fallbacks: Record<keyof GeoTheme, string>): GeoTheme {
 
 type Fallbacks = Record<keyof GeoTheme, string>;
 
-// ── Mode bases (the `filled` variant) ────────────────────────────────────────
-
-/**
- * Warm paper surface with near-black "ink" landmasses. The ocean matches a
- * neutral page background so the flat map / globe disc reads as one surface
- * (no visible seam); countries are separated by paper-colored hairlines, the
- * classic ink-on-paper cartographic look. `landMuted` (no data) stays a pale
- * grey so absent-data countries read as empty against the inked ones.
- */
 const lightBase: Fallbacks = {
   ocean: "oklch(0.97 0.006 90)",
   land: "oklch(0.32 0.012 90)",
@@ -175,11 +166,6 @@ const lightBase: Fallbacks = {
   tooltipBorder: "oklch(0.25 0.01 90 / 0.16)",
 };
 
-/**
- * Cool-neutral dark surface with whiteish landmasses, the light preset
- * inverted. Ocean-dark hairlines separate the light countries; `landMuted`
- * (no data) is a dim grey so absent-data reads as empty against the lit land.
- */
 const darkBase: Fallbacks = {
   ocean: "oklch(0.21 0.008 250)",
   land: "oklch(0.9 0.008 250)",
@@ -208,11 +194,6 @@ const darkBase: Fallbacks = {
   tooltipBorder: "oklch(0.95 0.01 90 / 0.16)",
 };
 
-// ── Variant overlays ──────────────────────────────────────────────────────────
-// Each variant spreads its mode base and overrides only the tokens that define
-// the look, so every combination keeps the exact same token set.
-
-/** Hue-less line-art: transparent ocean, faint fills, ink strokes. */
 const lightMinimal: Fallbacks = {
   ...lightBase,
   ocean: "transparent",
@@ -238,7 +219,6 @@ const lightMinimal: Fallbacks = {
   tooltipBorder: "oklch(0.2 0 0 / 0.2)",
 };
 
-/** Dark line-art: transparent ocean, dark fills, light ink strokes. */
 const darkMinimal: Fallbacks = {
   ...darkBase,
   ocean: "transparent",
@@ -264,7 +244,6 @@ const darkMinimal: Fallbacks = {
   tooltipBorder: "oklch(0.95 0 0 / 0.2)",
 };
 
-/** The full mode × palette matrix, every token wrapped in a `--geomap-*` var. */
 const styledPresets: Record<
   Exclude<GeoPreset, "none">,
   Record<GeoPalette, GeoTheme>
@@ -279,7 +258,6 @@ const styledPresets: Record<
   },
 };
 
-/** Explicitly unstyled: no presentation attributes; your CSS owns everything. */
 const none: ResolvedGeoTheme = {};
 
 /**

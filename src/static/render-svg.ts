@@ -100,9 +100,6 @@ export function renderStaticMapSvg(options: StaticMapOptions): string {
   }
   if (countries) {
     const outline = countries.outline;
-    // `outline="raised"` lifts the whole landmass off the ocean with a soft
-    // shadow; `resolveLandShadow` owns that decision + geometry so this export
-    // matches the on-screen `<GeoMap>` exactly.
     const shadow = resolveLandShadow(outline, theme);
     if (shadow) {
       parts.push(
@@ -148,8 +145,6 @@ export function renderStaticMapSvg(options: StaticMapOptions): string {
     const p = projection(toLonLat(marker.coordinates));
     if (!p || !p.every(Number.isFinite)) continue;
     const r = marker.size ?? MARKER_DEFAULTS.radius;
-    // Halo casing (painted behind fill/text) keeps overlays legible on any
-    // basemap tone; omitted entirely when the theme carries no halo token.
     const stroke = marker.stroke ?? theme.halo;
     const circleHalo = stroke
       ? `${attr("stroke", stroke)} stroke-width="${marker.strokeWidth ?? MARKER_DEFAULTS.haloWidth}" paint-order="stroke"`

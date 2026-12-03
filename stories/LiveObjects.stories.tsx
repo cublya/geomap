@@ -93,7 +93,6 @@ export const Flights: Story = {
     await waitFor(() => {
       expect(canvasElement.querySelectorAll(".geomap-live").length).toBe(3);
     });
-    // Every glyph carries a heading rotation.
     const rotated = [...canvasElement.querySelectorAll(".geomap-live g g")].filter((g) =>
       g.getAttribute("transform")?.includes("rotate("),
     );

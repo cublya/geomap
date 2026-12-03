@@ -165,7 +165,6 @@ footer a:hover {
   font-weight: 750;
 }
 
-/* Small section label; uppercase reads as an intentional chip here. */
 .kicker {
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -294,8 +293,6 @@ h3 {
   margin: -1.2% 0 0 -1.2%;
 }
 
-/* The hero SVG has a transparent ocean, so the raised land sits directly
-   on the sage panel. */
 .map-frame {
   width: 100%;
   margin: 0 auto;
@@ -716,7 +713,6 @@ footer > div:last-child {
     min-height: 62px;
   }
 
-  /* Stack the version badge and source on their own lines. */
   .eyebrow {
     flex-direction: column;
     align-items: flex-start;

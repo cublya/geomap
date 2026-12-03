@@ -1,5 +1,3 @@
-// Great-circle flight routes with animated planes. Feed real
-// positions at any cadence; the live layer slerps between updates.
 import * as React from "react";
 import {
   GeoMap,
@@ -19,7 +17,7 @@ interface Flight {
   number: string;
   origin: Coordinate;
   destination: Coordinate;
-  progress: number; // 0..1 along the great circle, from your live feed
+  progress: number; // 0..1
   airborne: boolean;
 }
 

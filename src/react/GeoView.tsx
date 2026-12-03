@@ -23,7 +23,6 @@ import type { LiveLayerComponentProps, MarkersLayerProps } from "./layers";
 
 export { GeoViewMode } from "./controls";
 
-/** Linearly remap a zoom level from one camera's range to another's. */
 function remapZoom(v: number, inMin: number, inMax: number, outMin: number, outMax: number): number {
   if (inMax <= inMin) return outMin;
   const t = (v - inMin) / (inMax - inMin);
@@ -154,9 +153,7 @@ export function GeoView<TMarker = unknown, TRoute = unknown, TLive = unknown>({
     [isControlled, onModeChange],
   );
 
-  // Carry the view across the switch. Run before paint (and before the incoming
-  // surface's own layout effects settle) so the new camera is already framed on
-  // the same place the old one showed (no home-snap flash). `set()` is instant.
+  // Carry the view across the switch before paint, so the new camera is already framed (no home-snap flash).
   const prevModeRef = React.useRef(currentMode);
   useIsomorphicLayoutEffect(() => {
     const prev = prevModeRef.current;
@@ -185,8 +182,7 @@ export function GeoView<TMarker = unknown, TRoute = unknown, TLive = unknown>({
       data-geomap-part="view"
       data-geomap-view={currentMode}
       className={cx("geomap-view", className)}
-      // Fill the container so the child SVG (height:100%) has a height to resolve
-      // against; otherwise the wrapper collapses and the map renders clipped.
+      // Fill the container so the child SVG (height:100%) has a height to resolve against.
       style={{ position: "relative", width: "100%", height: "100%", ...style }}
     >
       {currentMode === GeoViewMode.Map ? (

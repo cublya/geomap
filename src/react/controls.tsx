@@ -186,7 +186,6 @@ function Icon({ kind }: { kind: IconKind }) {
   );
 }
 
-/** Soft elevation shared by the separate tiles and the segmented pill. */
 const CONTROL_SHADOW =
   "0 1px 2px oklch(0.15 0.02 260 / 0.12), 0 6px 16px oklch(0.15 0.02 260 / 0.1)";
 

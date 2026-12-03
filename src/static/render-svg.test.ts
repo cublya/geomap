@@ -28,7 +28,6 @@ describe("renderStaticMapSvg", () => {
     expect(svg).toContain('stroke-dasharray="4 4"');
     expect(svg).toContain("Berlin &amp; Co");
     expect(svg).not.toContain("NaN");
-    // One path per country plus background, route and marker elements.
     expect(svg.split("<path").length).toBeGreaterThan(world.countries.length);
   });
 
@@ -54,7 +53,6 @@ describe("renderStaticMapSvg", () => {
     });
     expect(svg).toContain("feDropShadow");
     expect(svg).toContain('filter="url(#geomap-relief)"');
-    // Elevation scales the shadow offset (0.7 * 2).
     expect(svg).toContain('dy="1.4"');
   });
 

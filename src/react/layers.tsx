@@ -61,9 +61,6 @@ export function PatternDefs() {
         />
       </pattern>
       {landFilterId && landShadow && (
-        // Soft drop shadow that lifts the whole landmass silhouette off the
-        // ocean for `outline="raised"`. Geometry (in viewBox units) is resolved
-        // by `resolveLandShadow` so it matches the static SVG export.
         <filter id={landFilterId} x="-10%" y="-10%" width="120%" height="120%">
           <feDropShadow
             dx={0}
@@ -80,8 +77,6 @@ export function PatternDefs() {
 
 export function GraticuleLayer() {
   const { path, theme } = useGeo();
-  // The graticule geometry is fixed; only re-path when the projection changes
-  // (not on every pan/zoom frame, which leaves `path` stable).
   const d = React.useMemo(() => path(GRATICULE) ?? undefined, [path]);
   return (
     <path
@@ -112,8 +107,6 @@ export function CountriesLayer({
   const { path, theme, isDraggingRef, patternIds, landFilterId } = useGeo();
   const reducedMotion = usePrefersReducedMotion();
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
-  // The shape the overlay draws over. Set on enter and *kept* on leave (unlike
-  // `hoveredId`, which clears) so the highlight has something to fade out over.
   const [shownId, setShownId] = React.useState<string | null>(null);
 
   const shapes = React.useMemo(
@@ -125,22 +118,14 @@ export function CountriesLayer({
   );
 
   const interactive = !!(onSelect || onHover);
-  // The hover highlight is a translucent overlay so it composes with any fill
-  // (choropleths included) via the landHover token.
   const trackHover = interactive && theme.landHover !== undefined;
 
-  // Native <title> gives a free browser tooltip, but it doubles up with a custom
-  // GeoTooltip. So default it off precisely when the caller drives their own via
-  // onHover; keep it otherwise. An explicit prop always wins.
+  // The native <title> doubles up with a custom GeoTooltip, so it defaults off when onHover is set; an explicit prop wins.
   const showTitle = nativeTitle ?? onHover === undefined;
 
-  // Fade config: `false` (or reduced motion) means an instant snap; otherwise a
-  // short eased opacity transition drives the highlight in and out.
   const hoverMs = hover === false || reducedMotion ? 0 : (hover?.durationMs ?? 140);
   const hoverEasing = hover === false ? undefined : (hover?.easing ?? "ease-out");
 
-  // A single overlay follows the hovered country instead of one path per shape,
-  // and stays mounted (opacity 0) after leave so the fade-out can play.
   const shapeById = React.useMemo(() => new Map(shapes.map((s) => [s.country.id, s.d])), [shapes]);
   const overlayD = shownId != null ? shapeById.get(shownId) : undefined;
 
@@ -179,8 +164,7 @@ export function CountriesLayer({
                       if (!isDraggingRef.current) onSelect?.(country);
                     }
                   : isDisabled && interactive
-                    ? // Fully inert: don't let the click fall through to the
-                      // ocean handler and clear the selection.
+                    ?
                       (e) => e.stopPropagation()
                     : undefined
               }
@@ -284,9 +268,7 @@ export function MarkersLayer<T>({
   renderMarker,
 }: MarkersLayerProps<T>) {
   const { project, theme, counterScale, isDraggingRef } = useGeo();
-  // Projection is the expensive step; recompute it only when markers or the
-  // projection change, not on every pan/zoom frame (counterScale sizing below
-  // is cheap and stays inline).
+  // Projection is the expensive step: recompute only when markers or the projection change.
   const positions = React.useMemo(
     () => markers.map((marker) => project(marker.coordinates)),
     [markers, project],
@@ -376,8 +358,7 @@ export interface RoutesLayerProps<T = unknown> {
 
 export function RoutesLayer<T>({ routes }: RoutesLayerProps<T>) {
   const { path, project, theme } = useGeo();
-  // Great-circle re-sampling + path building is the costly step; recompute it
-  // only when the routes or projection change, not on every pan/zoom frame.
+  // Great-circle re-sampling is the costly step: recompute only when routes or the projection change.
   const paths = React.useMemo(
     () =>
       routes.map((route) => {
@@ -448,8 +429,6 @@ export function LiveLayer<T>({
   const { project, path, theme, counterScale } = useGeo();
   const reducedMotion = usePrefersReducedMotion();
 
-  // A trail only changes when its object's `trail` data does, not while the
-  // object's position tweens each frame, so re-densify it only on those.
   const trailPaths = React.useMemo(() => {
     const map = new Map<string, string | undefined>();
     for (const object of objects) {
@@ -551,8 +530,6 @@ export function LiveLayer<T>({
             {trailD && (
               <>
                 {theme.halo && (
-                  // Casing: a wider halo-colored line under the trail so it
-                  // reads over dark land as well as the ocean.
                   <path
                     className="geomap-trail-casing"
                     d={trailD}

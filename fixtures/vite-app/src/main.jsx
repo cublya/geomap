@@ -1,5 +1,3 @@
-// Exercises the packed tarball end-to-end in Vite: package import, subpath
-// stylesheet export, TopoJSON preprocessing, components and static rendering.
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 import {

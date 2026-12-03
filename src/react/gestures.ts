@@ -124,8 +124,6 @@ export function usePointerGestures(
       if (!dragging) {
         const travelled = Math.hypot(e.clientX - startX, e.clientY - startY);
         if (travelled < DRAG_THRESHOLD_PX) return;
-        // Capture only once a real drag starts, so a plain tap still delivers
-        // its synthetic click to the country/marker underneath.
         dragging = true;
         isDraggingRef.current = true;
         element.setPointerCapture(e.pointerId);

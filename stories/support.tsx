@@ -33,11 +33,6 @@ const supportsOklch =
 
 export const paint = (oklch: string, hex: string): string => (supportsOklch ? oklch : hex);
 
-/**
- * Sequential blue ramp with perceptually-uniform (even-lightness) OKLCH steps,
- * anchored on `CVD_BLUE` (the darkest bin) so the choropleth shares the
- * color-blind-safe blue used by the categorical map.
- */
 export const SCORE_BINS = [
   paint("oklch(0.958 0.018 256)", "#e9f2fe"),
   paint("oklch(0.868 0.05 256)", "#bfd6f5"),
@@ -46,17 +41,10 @@ export const SCORE_BINS = [
   paint("oklch(0.542 0.142 256)", "#2f6fc0"),
 ] as const;
 
-/** Single accent for markers/routes/live objects. */
 export const ACCENT = paint("oklch(0.531 0.089 191)", "#0e7c78");
 
-/**
- * Secondary accent: a color-blind-safe vermillion (the Okabe-Ito red stand-in)
- * that keeps red's attention-grabbing warmth while staying distinguishable from
- * the teal primary under the common forms of color vision deficiency.
- */
 export const ACCENT_ALT = paint("oklch(0.6 0.17 42)", "#d05418");
 
-/** Categorical pair for two-way splits: blue + gold stays color-blind safe. */
 export const CVD_BLUE = paint("oklch(0.542 0.142 256)", "#2f6fc0");
 export const CVD_GOLD = paint("oklch(0.805 0.143 88)", "#e6b93f");
 
@@ -68,11 +56,6 @@ export function scoreFill(id: string): string {
   return SCORE_BINS[scoreBin(id)]!;
 }
 
-/**
- * Readable ink for a chip painted with `scoreFill`. Only the darkest blue bin
- * needs near-white text; the paler blues take a deep-blue near-black so the
- * numbers stay legible in both OKLCH and hex-fallback rendering.
- */
 export function scoreTextColor(id: string): string {
   return scoreBin(id) >= 4
     ? paint("oklch(0.98 0.01 256)", "#f6f8fc")
@@ -88,12 +71,6 @@ export const CITIES = [
   { id: "nbo", label: "Nairobi", coordinates: { lat: -1.2921, lng: 36.8219 } },
 ];
 
-/**
- * Polished demo button matching the map's preset surfaces (control-bg / -ink /
- * -border tokens), so the story toolbars read as part of the same UI instead of
- * bare browser buttons. Hover is handled with local state since inline styles
- * can't express `:hover`.
- */
 export function DemoButton({
   dark,
   active,
@@ -139,7 +116,6 @@ export function DemoButton({
   );
 }
 
-/** Absolutely-positioned toolbar wrapper for the demo buttons above a map. */
 export function Toolbar({
   children,
   corner = "top-left",
@@ -164,7 +140,6 @@ export function Toolbar({
   );
 }
 
-/** Standard story frame so maps get a real height inside Storybook. */
 export const Frame = React.forwardRef<
   HTMLDivElement,
   { children: React.ReactNode; dark?: boolean; height?: number }
@@ -177,8 +152,6 @@ export const Frame = React.forwardRef<
         height,
         borderRadius: 12,
         overflow: "hidden",
-        // Match the preset ocean tokens so the map/globe disc blends into the
-        // frame instead of sitting on a mismatched backdrop.
         background: dark ? "oklch(0.21 0.008 250)" : "oklch(0.97 0.006 90)",
       }}
     >

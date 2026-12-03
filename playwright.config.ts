@@ -1,12 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
 
-/**
- * Visual regression against the built Storybook (`npm run build-storybook` first).
- * Stories under test are deterministic (seeded data, no random/time-dependent
- * rendering) and reduced motion is emulated, so shots are stable per platform.
- * Snapshots are platform-suffixed; `--update-snapshots missing` bootstraps a new
- * platform without failing.
- */
 export default defineConfig({
   testDir: "./playwright",
   fullyParallel: true,

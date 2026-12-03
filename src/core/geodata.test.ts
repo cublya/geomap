@@ -152,7 +152,6 @@ describe("prepareCountries (GeoJSON input)", () => {
     expect(south).toBeCloseTo(30, 1);
     expect(east).toBeCloseTo(-24, 1);
     expect(north).toBeCloseTo(36, 1);
-    // A non-inverted centroid sits inside the box, not at the antipode.
     expect(atlantis.centroid[0]).toBeGreaterThan(-30);
     expect(atlantis.centroid[0]).toBeLessThan(-24);
   });

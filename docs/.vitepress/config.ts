@@ -1,7 +1,5 @@
 import { defineConfig, type HeadConfig } from "vitepress";
 
-// Product identity in one place. The product name is a working name: change it
-// here and the docs title, metadata and structured data follow.
 const brand = {
   name: "Geomap",
   packageName: "@cublya/geomap",
@@ -13,12 +11,7 @@ const brand = {
 const base = process.env.DOCS_BASE ?? "/docs/";
 const storybookUrl = process.env.STORYBOOK_URL ?? "http://localhost:6006/";
 
-// Origin the docs are published under. The sitemap library resolves each page
-// URL against `hostname`, dropping VitePress' `base`, so the hostname has to
-// carry the full base path for the generated URLs to be correct.
 const origin = process.env.DOCS_ORIGIN ?? "https://cublya.github.io";
-// Landing-page asset used as the social preview image. `base` ends in `docs/`;
-// the shared assets live one level up at the site root.
 const siteRoot = `${origin}${base.replace(/docs\/$/, "")}`;
 const ogImage = `${siteRoot}assets/og-image.png`;
 
@@ -28,12 +21,9 @@ export default defineConfig({
   description: `Guides and API reference for ${brand.packageName}: composable React map and globe primitives built on d3-geo.`,
   base,
   cleanUrls: true,
-  // Git timestamps feed the sitemap's <lastmod>; the Pages workflow checks out
-  // full history so each page gets its own date.
   lastUpdated: true,
+  // `hostname` must include the base path.
   sitemap: { hostname: `${origin}${base}` },
-  // The docs home is README.md (readable on GitHub without frontmatter); give it
-  // a descriptive <title> here instead of the generic "Documentation".
   transformPageData(pageData) {
     if (pageData.relativePath === "index.md") {
       pageData.title = `${brand.name} documentation`;
@@ -74,9 +64,7 @@ export default defineConfig({
     "README.md": "index.md",
   },
   markdown: {
-    // Vue treats `{{ ... }}` in text as template interpolation. JSX examples
-    // naturally contain adjacent braces for object-valued props, so mark code
-    // output as literal content rather than forcing every example to be escaped.
+    // Vue reads `{{ ... }}` as interpolation, so mark code output as literal.
     config(md) {
       const fence = md.renderer.rules.fence;
       const codeInline = md.renderer.rules.code_inline;
@@ -154,8 +142,6 @@ interface StructuredDataInput {
   pageData: { title: string; lastUpdated?: number; frontmatter: Record<string, unknown> };
 }
 
-// schema.org data for pages where it describes visible content: the package on
-// the docs home, and each long-form guide as a technical article.
 function structuredData({ isHome, isGuide, canonical, description, pageData }: StructuredDataInput) {
   const publisher = { "@type": "Organization", ...brand.organization };
   if (isHome) {
@@ -190,8 +176,6 @@ function structuredData({ isHome, isGuide, canonical, description, pageData }: S
   return undefined;
 }
 
-// YAML turns `date: 2026-10-18` into a Date, which reaches here as a Date or an
-// ISO timestamp string; publish the calendar date only.
 function isoDate(value: unknown): string {
   const text = value instanceof Date ? value.toISOString() : String(value);
   return /^\d{4}-\d{2}-\d{2}/.test(text) ? text.slice(0, 10) : text;

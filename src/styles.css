@@ -1,17 +1,3 @@
-/**
- * Optional polish for @cublya/geomap's GeoControls and GeoTooltip — the only HTML
- * pieces of the package. The core map (SVG) takes all of its presentation from
- * presets/theme tokens and never needs CSS; the controls and tooltip already
- * look complete from those tokens too (including their pill shadow and icons).
- * This file adds only what inline styles cannot express: hover / active /
- * focus-visible states.
- *
- * Every selector is namespaced under .geomap-* — importing this file cannot
- * affect anything outside package components. No resets, no element selectors,
- * no raw #fff/#000. The hover/active tints derive from the button's own ink
- * (currentColor), so they follow whatever preset or override is in effect.
- */
-
 .geomap-controls__button {
   cursor: pointer;
   transition: background 120ms ease, box-shadow 120ms ease;
@@ -35,8 +21,6 @@
   outline-offset: -2px;
 }
 
-/* The map⇄globe view toggle mirrors the controls: currentColor-derived tints so
-   it follows whatever preset/override is in effect. */
 .geomap-view-toggle__option {
   transition: background 120ms ease, color 120ms ease;
 }

@@ -74,7 +74,7 @@ export function resolveOutline(
       ? undefined
       : mode === OutlineMode.Line
         ? theme.landStroke
-        : // `gap` + `raised` both separate neighbours in the ocean tone.
+        :
           theme.ocean;
   return {
     color: style.color ?? derived,

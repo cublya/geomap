@@ -35,7 +35,7 @@ export const Rotatable: Story = {
       expect(canvasElement.querySelector(".geomap-sphere")).toBeTruthy();
       const visible = canvasElement.querySelectorAll("path[data-country]").length;
       expect(visible).toBeGreaterThan(20);
-      expect(visible).toBeLessThan(world.countries.length); // far side clipped
+      expect(visible).toBeLessThan(world.countries.length);
     });
   },
 };

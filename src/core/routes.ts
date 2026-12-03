@@ -61,7 +61,6 @@ export function arcControlPoint(start: ScreenPoint, end: ScreenPoint, arc: numbe
   const distance = Math.hypot(dx, dy);
   if (distance === 0) return [(start[0] + end[0]) / 2, (start[1] + end[1]) / 2];
 
-  // Select the perpendicular whose positive direction has the smaller screen y.
   const sign = dx >= 0 ? 1 : -1;
   return [
     (start[0] + end[0]) / 2 + (sign * dy * arc),
