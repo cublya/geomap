@@ -1,6 +1,9 @@
-# Keyword and intent notes
+# Keyword and intent notes (2026-10-18)
 
-Search volumes: `No data`; queries are hypotheses to check in Search Console.
+No search-volume tool was available in this pass: volumes are `No data`. Clusters
+are built from package metadata of alternatives, upstream issue titles and the
+product's real capabilities. Re-check with Search Console once the docs property
+is verified.
 
 ## Clusters
 
