@@ -1,6 +1,6 @@
 # Examples
 
-No dev server: `npm run typecheck` checks these against `src/`. To run one, copy
+Each mirrors a Cublya app the package was distilled from. No dev server: `npm run typecheck` checks these against `src/`. To run one, copy
 it into a React app with `@cublya/geomap` and `@cublya/world-atlas` installed.
 
 | File | Shows |

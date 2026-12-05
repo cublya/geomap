@@ -5,7 +5,30 @@ blog; a library this size is better served by guides next to the API.
 
 ## Completed
 
-Two guides in `docs/guides/`, VitePress metadata, README and `llms.txt` links.
+- Two guides in the docs, linked from the sidebar, docs index, data and
+  rendering guide, README, landing page and `llms.txt`:
+  - `docs/guides/choosing-a-projection.md`: area ratios measured on real
+    polygons (Mercator, Natural Earth, Equal Earth), which countries the 180°
+    seam splits at a given rotation, custom projection factories, globe versus
+    flat map.
+  - `docs/guides/choropleth-map.md`: resolution and coverage, joining by ISO
+    code and listing unmatched rows, Natural Earth conventions that change a
+    fill (overseas departments, shared codes, features without ISO codes,
+    boundary views), class breaks with d3-scale, WCAG 1.4.1, static export.
+- VitePress metadata: product identity in one `brand` constant in
+  `docs/.vitepress/config.ts`; descriptive title for the docs home; `og:type`
+  `article` on guides; JSON-LD `SoftwareSourceCode` on the docs home and
+  `TechArticle` on guides; `lastUpdated` for sitemap `<lastmod>`, with the Pages
+  workflow checking out full history so dates are per page.
+- README: plain first paragraph, links to docs and Storybook, a "When to use
+  it" table by category, real badges (npm version, CI, licence), guide links.
+  Removed an internal line about replacing maps in other apps.
+- `package.json`: description, `author`, `homepage`, `bugs`, broader keywords.
+- `llms.txt`: absolute links to the hosted docs (the relative links did not
+  resolve from the npm tarball), guides added, and the file is now copied to
+  the Pages site root by `build-pages`.
+- Em dashes removed from the landing page OG alt text, the docs description
+  and the Pages workflow comment.
 
 ## Proposed GitHub settings
 
