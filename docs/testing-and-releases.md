@@ -115,9 +115,8 @@ changes even when they use a minor version bump.
 2. Update documentation, examples, migrations, and screenshots.
 3. Run the full CI-equivalent command set from
    [Contributing](https://github.com/cublya/geomap/blob/main/CONTRIBUTING.md#before-opening-a-pr).
-4. Review the `npm pack --dry-run` file list. The package should include `dist`,
-   with the contents `files` in `package.json` names and working root and
-   stylesheet exports.
+4. Review the `npm pack --dry-run` file list against `files` in `package.json`,
+   with working root and stylesheet exports.
 5. Move Unreleased entries under a dated version heading and set the matching
    version in `package.json` and lockfile.
 6. Build from a clean checkout and publish with the configured public access.
