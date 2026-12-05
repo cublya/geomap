@@ -113,7 +113,5 @@ it. Customize `labels`; `wrapButton` / `wrapOption` attach your own tooltips
 
 ## Release accessibility checklist
 
-- Keyboard-only pass on every surface; focus visible in all presets.
-- 200% zoom and a narrow container.
-- Non-colour cue for meaningful state; motion stops under reduced motion.
-- Storybook a11y tests, plus a screen reader check of custom detail content.
+Before release: keyboard-only pass, visible focus, 200% zoom, non-colour cues,
+reduced motion, Storybook a11y tests.

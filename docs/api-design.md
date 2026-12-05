@@ -1,15 +1,7 @@
 # API design notes
 
-Design decisions behind the surface listed in the
-[API reference](api-reference.md).
-
-## Layers
-
-| Layer | Contents |
-| --- | --- |
-| React | `GeoMap`, `GeoGlobe`, `GeoView`, hooks |
-| Static | `renderStaticMapSvg`, `svgToPngBlob` |
-| Core (no React) | cameras, projections, geodata, ISO, routes |
+Decisions behind the [API reference](api-reference.md); layers are in
+[Architecture](architecture.md).
 
 ## Decisions
 
@@ -30,18 +22,3 @@ Design decisions behind the surface listed in the
   colours or product semantics.
 - Non-goals: data, fetching, state management, legends, popover content, border
   politics, bundled basemaps.
-
-## Country shape
-
-```ts
-interface PreparedCountry {
-  id: string;
-  numeric: string | null;      // "840"
-  alpha2: string | null;       // "US"
-  alpha3: string | null;       // "USA"
-  name: string;
-  feature: Feature;
-  centroid: LonLat;
-  bounds: [LonLat, LonLat];
-}
-```

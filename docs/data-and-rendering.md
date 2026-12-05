@@ -35,9 +35,7 @@ Features without ISO identity get a stable fallback ID.
 
 ## Choosing an atlas resolution
 
-Use the lowest that fits: 110m for small overviews (omits small states), 50m
-general purpose, 10m for large maps and exports. See
-[basemap coverage](basemap-coverage.md).
+Use the lowest that fits; see [basemap coverage](basemap-coverage.md).
 
 ## Joining product data
 
@@ -143,7 +141,5 @@ const svg = renderStaticMapSvg({
 
 ## Performance checklist
 
-- Prepare countries once; pre-index data by code.
-- Keep marker and route identities stable.
-- Prefer 50m or 110m in small widgets.
-- Use `renderer="canvas"` for dense, fast-changing scenes.
+Prepare countries once, index data by code, keep marker identities stable, and
+use `renderer="canvas"` for dense, fast-changing scenes.

@@ -11,7 +11,7 @@ Storybook resolves `@cublya/geomap` to `src/`, so no build step is needed there.
 
 - New component or prop: add a story under `stories/`.
 - Logic change: add a Vitest test under `src/**/*.test.ts(x)`.
-- Public change: update docs, see [the index](docs/README.md#what-to-update).
+- Public change: update `docs/api-reference.md`, the matching guide and README.
 
 ## Before opening a PR
 

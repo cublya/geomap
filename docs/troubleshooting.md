@@ -40,27 +40,10 @@ Surfaces set `touch-action: none`. Use `wheelZoom={false}`, or
 
 Clicks from custom children bubble and read as ocean clicks; stop propagation.
 
-## Two tooltips appear
-
-Remove `nativeTitle: true` or your custom tooltip.
-
-## Controls have no hover or focus polish
-
-Import `@cublya/geomap/styles.css`, or style headless controls yourself.
-
-## Globe motion continues or feels excessive
-
-Set `inertia={false}` and omit `autoRotate`. Custom animation must handle reduced
-motion itself.
-
 ## PNG conversion fails on the server
 
 `svgToPngBlob` needs a browser; return SVG from the server. In the browser, check
 for external resources or canvas restrictions.
-
-## Next.js reports a client/server boundary error
-
-Put surfaces and camera hooks in a `"use client"` file.
 
 ## A package build works locally but fails when installed
 

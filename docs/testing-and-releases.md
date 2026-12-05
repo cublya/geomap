@@ -20,8 +20,7 @@ Run `npm install` first.
 
 ## Writing tests
 
-Tests sit beside code (`src/core/*.test.ts`, `src/react/*.test.tsx`). Assert
-public behaviour; use fake timers and stop animations or unmount after each.
+Tests sit beside code. Assert public behaviour; stop animations or unmount.
 
 ## Storybook and visual tests
 
@@ -31,17 +30,10 @@ replacements and deletions together. CI's platform is the reference.
 
 ## Fixture verification
 
-The script packs the real tarball into Vite and Next.js apps, catching bad
-exports, missing files and SSR-time browser access. Run it after changing
-package metadata, build config, exports or styles.
+`verify-fixtures.sh` packs the real tarball into Vite and Next.js apps. Run it
+after changing metadata, build config, exports or styles.
 
 ## Documentation checks
-
-Search docs and examples for old names:
-
-```sh
-rg "OldProp|oldDefault" README.md CONTRIBUTING.md docs examples stories
-```
 
 Markdown snippets are not typechecked; check local links after renames.
 

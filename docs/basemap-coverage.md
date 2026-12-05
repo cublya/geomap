@@ -11,7 +11,8 @@ view:
 - Kosovo resolves to Serbia.
 - Northern Cyprus and the Cyprus U.N. Buffer Zone resolve to Cyprus.
 - Somaliland resolves to Somalia.
-- Western Sahara remains a distinct territory (`EH` / `ESH` / `732`).
+- `W. Sahara` (`EH` / `ESH` / `732`) is separate; much of the territory sits
+  inside the Morocco feature (de facto depiction).
 
 `countries-independent-*.json` keeps Kosovo, Northern Cyprus, Somaliland and
 similar units separate.

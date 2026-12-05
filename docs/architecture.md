@@ -32,9 +32,8 @@ hemisphere clipping depends on the projection.
 
 ## Camera ownership
 
-Cameras are external stores with immutable snapshots. Reading `camera.view` does
-not subscribe React; use `useMapView` or `useGlobeView`. Only `GeoMap` attaches
-projection size to a map camera; earlier `fitTo` calls are queued.
+Reading `camera.view` does not subscribe React; use `useMapView` or
+`useGlobeView`. `fitTo` calls made before `GeoMap` attaches are queued.
 
 ## Rendering and composition
 
@@ -44,11 +43,6 @@ custom children. On flat maps children sit inside the camera transform (use
 
 Static output is flat only: no interaction, live objects, patterns, selection,
 children or custom markers.
-
-## Styling boundary
-
-SVG attributes come from theme tokens; `preset="none"` leaves them unset where
-possible. The optional stylesheet only polishes HTML controls and tooltips.
 
 ## Data and political boundaries
 
@@ -66,6 +60,5 @@ through `patchFeatures`.
 
 ## Change rules
 
-- Generic geometry or presentation, not product policy.
-- Core stays React-free, tree-shakeable, without module side effects.
-- Check reduced motion, internal and external cameras, static parity.
+Keep features generic, the core React-free and tree-shakeable, and check reduced
+motion, external cameras and static parity.

@@ -5,10 +5,7 @@ blog; guides live in the docs next to the API.
 
 ## Completed
 
-- Guides: `docs/guides/choosing-a-projection.md` and `choropleth-map.md`.
-- VitePress metadata (`brand` constant, `og:type`, JSON-LD, `lastUpdated`).
-- README intro, "When to use it" table and badges; `package.json` metadata;
-  `llms.txt` absolute links, copied to the site root.
+Two guides in `docs/guides/`, VitePress metadata, README and `llms.txt` links.
 
 ## Proposed GitHub settings
 
@@ -27,17 +24,10 @@ blog; guides live in the docs next to the API.
 - Storybook stories have no metadata; only its root is in the sitemap.
 - Keywords: [keywords.md](../../.references/seo/keywords.md); volumes `No data`.
 
-## Product name outside the constant
-
-If "Geomap" is renamed: `docs/index.html` (10), README logo alt,
-`docs/public/brand/logo-*.svg` (3), `scripts/og/render-og.mjs` and
-`og-image.png`. The package name, URL, `geomap-*` classes and
-`data-geomap-part` are public API (breaking).
-
 ## Checks (2026-10-18)
 
-Guide snippets passed `tsc --noEmit`; VitePress dev compiled changed pages; cited
-URLs loaded. Not run: `build-pages`, `docs:build`, `verify`.
+Guide snippets typechecked and cited URLs loaded. Not run: `build-pages`,
+`docs:build`, `verify`.
 
 ## Next steps
 

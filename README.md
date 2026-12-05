@@ -34,16 +34,24 @@ PNG export. No tiles, API keys or WebGL; you bring the geometry.
 
 | You need | Good fit |
 | --- | --- |
-| A world or regional choropleth, a globe, travel routes or a share image in a React app | This package |
-| Full control over every path, and time to write projection fitting, gestures, ISO joins and accessibility yourself | d3-geo directly (this package exports the pieces it is built from) |
-| A quick choropleth inside a dashboard that already uses a chart library | That chart library's geo chart type |
-| Streets, buildings and zoom to city level | A tile-based slippy map library |
-| 3D scenes, terrain or hundreds of thousands of points | A WebGL globe library |
+| Choropleths, globes, routes in React | This package |
+| Full control of every path | d3-geo directly |
+| A choropleth in a chart dashboard | That chart library |
+| Streets and city-level zoom | A tile map library |
+| 3D terrain or huge point clouds | A WebGL globe library |
 
 ## Install
 
 ```sh
 npm install @cublya/geomap
+# recommended basemap (the package deliberately ships none):
+npm install @cublya/world-atlas
+```
+
+React 18+ and `react-dom` are peers; ESM-only. The package ships no basemap:
+[basemap coverage](docs/basemap-coverage.md) lists atlas resolutions and
+boundary views.
+
 # recommended basemap (the package deliberately ships none):
 npm install @cublya/world-atlas
 ```
@@ -169,20 +177,6 @@ Motion respects `prefers-reduced-motion`.
 - Routes default to great-circle; `"straight"` and `arc` do not backface-clip.
 - `showMarkerLabels={false}` hides visible labels; SVG hover titles remain.
 
-## Custom SVG layers
-
-Children render in projected space:
-
-```tsx
-function Halo({ at }: { at: Coordinate }) {
-  const { project, path, counterScale } = useGeo();
-  const p = project(at);
-  return p && <circle cx={p[0]} cy={p[1]} r={12 * counterScale} className="animate-ping" />;
-}
-
-<GeoMap countries={{ data: world }}><Halo at={paris} /></GeoMap>
-```
-
 ## Presets & theming
 
 No CSS import is required. The default `preset="none"` paints nothing extra.
@@ -225,63 +219,25 @@ Preset values are `var(--geomap-*, fallback)`:
 Headless styling, controls, tooltips, icons and tooltip-wrapper slots:
 [Theming and accessibility](docs/theming-and-accessibility.md).
 
-## Interaction & accessibility
-
-Drag pans or rotates, wheel zooms (`wheelZoom={false}` keeps page scroll),
-pinch zooms. Focused: arrows pan or rotate, `+`/`-` zoom, `Home`/`0` reset.
-Pass a data-specific `aria-label`.
-
 ## Static share images
 
-```ts
-import { renderStaticMapSvg, svgToPngBlob } from "@cublya/geomap";
-
-const svg = renderStaticMapSvg({
-  width: 1080, height: 1080,
-  background: "#0d0f10",
-  countries: { data: world, fill: (c) => (visited.has(c.id) ? "#e07a5f" : undefined) },
-  routes: [{ id: "trip", stops }],
-  theme: { land: "#22262a", landMuted: "#1a1d20" },   // concrete colors for export
-});
-const blob = await svgToPngBlob(svg, { width: 1080, height: 1080, scale: 2 });
-```
-
-## Lower-level utilities
-
-Geometry, projection, route and animation helpers are exported too: see the
-[API reference](docs/api-reference.md).
+`renderStaticMapSvg` and `svgToPngBlob` use the same geometry pipeline
+([details](docs/data-and-rendering.md#static-rendering)).
 
 ## What this package is not
 
-No product data, fetching, legend, popover content, bundled basemap or border
-politics (`patchFeatures` is the hook for editorial geometry).
+No data fetching, legend, popover content, bundled basemap or border politics
+(use `patchFeatures`).
 
 ## Documentation
 
-- [Documentation index](docs/README.md)
-- [Choosing a projection](docs/guides/choosing-a-projection.md)
-- [Rendering a choropleth map](docs/guides/choropleth-map.md)
+- [Documentation index](docs/README.md), including custom layers and guides
 - [Examples](examples)
 
 ## Development
 
-```sh
-npm install
-npm run verify             # lint + types + tests + build + publint + pack dry-run
-npm run storybook          # :6006
-npm run docs:dev
-npm run build-site         # Storybook + docs -> storybook-static/
-npm run build-pages        # Pages artifact -> site/
-npm run test-storybook:ci  # needs build-site
-npm run test:e2e           # needs build-site
-bash scripts/verify-fixtures.sh
-node scripts/generate-iso.mjs
-```
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, the pre-PR check list, and
-conventions.
+`npm run verify` runs lint, types, tests, build, publint and a pack dry-run.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

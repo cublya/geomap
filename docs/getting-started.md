@@ -146,9 +146,3 @@ Outside React use `createMapCamera` or `createGlobeCamera`.
 - Vite: works without configuration, including atlas JSON imports.
 - Next.js: render interactive maps in a `"use client"` file. Static SVG works on
   the server; PNG conversion is browser-only.
-
-## Next steps
-
-- [Data and rendering](data-and-rendering.md)
-- [API reference](api-reference.md)
-- [Theming and accessibility](theming-and-accessibility.md)
