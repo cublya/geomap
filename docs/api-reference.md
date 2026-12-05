@@ -35,9 +35,9 @@ Interactive flat map.
 
 - `renderMarker(marker, { position, counterScale })` replaces the default marker.
 - `GeoMarker.selected` draws a `theme.markerSelected` ring; `stroke` and
-  `strokeWidth` override the casing.
-- `GeoRoute.geometry`: `great-circle` (default) or `straight`. `stroke` replaces
-  the marker's `halo` casing; selected rings use `--geomap-marker-selected`.
+  `strokeWidth` override the casing; `stroke` replaces the marker dot's `halo`
+  casing.
+- `GeoRoute.geometry`: `great-circle` (default) or `straight`.
 - `GeoRoute.arc` bows each segment (control point offset `arc` x length, so it
   rises about half that) and overrides `geometry`.
 - Straight and arc routes do not backface-clip on a globe.
