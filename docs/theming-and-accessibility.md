@@ -2,14 +2,11 @@
 
 ## Styling model
 
-The visual result is composed from three independent choices:
-
-1. `preset`: `none`, `light`, or `dark`.
-2. `palette`: `filled` or `minimal`.
-3. `countries.outline`: `line`, `gap`, `raised`, `none`, or a detailed outline.
-
-`preset="none"` is the default and is intentionally headless. Use a light or
-dark preset for complete token values without importing CSS.
+| Axis | Values (default first) |
+| --- | --- |
+| `preset` | `none`, `light`, `dark` |
+| `palette` | `filled`, `minimal` |
+| `countries.outline` | `line`, `gap`, `raised`, `none` |
 
 | Light preset | Dark preset |
 | --- | --- |
@@ -23,18 +20,10 @@ dark preset for complete token values without importing CSS.
 />
 ```
 
-The resolution order is preset, palette, partial `theme` overrides, layer
-callbacks, then direct item properties. A marker's `color`, for example, wins
-over `theme.marker`.
-
-`markerSelected` (`--geomap-marker-selected`) fills the optional ring behind a
-marker with `selected: true`. The light and dark presets provide it; with
-`preset="none"`, supply it explicitly in `theme` to render selection rings.
+Precedence, lowest first: preset, palette, `theme`, layer callbacks, item props.
+With `preset="none"`, set `theme.markerSelected` to see selection rings.
 
 ## Theme tokens and CSS variables
-
-Built-in token values use CSS variables with fallback colors. Override a token
-for one surface through `theme`:
 
 ```tsx
 <GeoMap
@@ -43,7 +32,7 @@ for one surface through `theme`:
 />
 ```
 
-Or override every descendant map through CSS variables on an ancestor:
+Or for all maps under an ancestor:
 
 ```css
 .travel-map {
@@ -52,36 +41,32 @@ Or override every descendant map through CSS variables on an ancestor:
 }
 ```
 
-Use the exported `presets` object and `resolveTheme` when composing theme values
-outside a component. Do not mutate preset objects.
+`presets` and `resolveTheme` compose themes; do not mutate presets.
 
 ## Headless styling
 
-With `preset="none"`, use semantic classes and data attributes:
+With `preset="none"` nothing is inlined:
 
-- `.geomap`, `.geomap-map`, `.geomap-globe`
-- `.geomap-country`, `[data-country]`, `[data-selected]`, `[data-disabled]`
-- `.geomap-route`, `.geomap-marker`, `.geomap-label`
-- `.geomap-live`, `.geomap-trail`, `.geomap-graticule`, `.geomap-sphere`
-- `.geomap-controls*`, `.geomap-view-toggle*`, `.geomap-tooltip`
-- `[data-geomap-part]`, `[data-geomap-layout]`, `[data-geomap-orientation]`
+| Target | Hooks |
+| --- | --- |
+| Surface | `.geomap`, `.geomap-map`, `.geomap-globe` |
+| Country | `.geomap-country`, `[data-country]` |
+| State | `[data-selected]`, `[data-disabled]` |
+| Layers | `.geomap-route`, `.geomap-marker` |
+| Layers | `.geomap-label`, `.geomap-live` |
+| Layers | `.geomap-trail`, `.geomap-graticule` |
+| Sphere | `.geomap-sphere` |
+| UI | `.geomap-controls*`, `.geomap-tooltip` |
+| Toggle | `.geomap-view-toggle*` |
+| Parts | `[data-geomap-part]` |
+| Layout | `[data-geomap-layout]`, `[data-geomap-orientation]` |
 
-Controls expose `classNames` slots for utility CSS and `icons` slots for custom
-glyphs. The package has no icon-library dependency.
-
-The optional stylesheet:
-
-```ts
-import "@cublya/geomap/styles.css";
-```
-
-adds namespaced hover, active, and focus-visible polish to optional HTML UI. It
-is not required for map geometry or preset colors.
+Controls take `classNames` and `icons` slots (no icon dependency). The optional
+`@cublya/geomap/styles.css` adds only hover, active and focus-visible polish.
 
 ## Country state
 
-Never communicate state by color alone. The country layer supports `hatch` and
-`dots` overlays:
+Never signal state by colour alone.
 
 ```tsx
 countries={{
@@ -92,13 +77,9 @@ countries={{
 }}
 ```
 
-Disabled countries are dimmed and inert: they do not hover, select, or fall
-through as ocean clicks. Selection is redrawn as a final outline so adjacent
-country paths do not cover it.
+Disabled countries do not hover, select or count as ocean clicks.
 
 ## Keyboard and pointer input
-
-Interactive surfaces are focusable images. Default keyboard behavior is:
 
 | Key | Flat map | Globe |
 | --- | --- | --- |
@@ -107,60 +88,32 @@ Interactive surfaces are focusable images. Default keyboard behavior is:
 | `-` / `_` | Zoom out | Zoom out |
 | `Home` / `0` | Reset | Reset |
 
-Pointer Events unify mouse, touch, and pen. Drag capture begins only after a
-small movement threshold so taps can still select countries and markers. Two
-pointers pinch-zoom. Wheel zoom is cursor-centred on flat maps.
+Dragging starts after a small threshold, so taps select. Two pointers pinch.
 
-Set `interactive={false}` for a non-interactive graphic. Set `wheelZoom={false}`
-when the map is embedded in a scrolling page and should not consume the wheel.
-Set `keyboard={false}` only when equivalent controls exist; it also removes the
-surface from the keyboard tab order.
-
-Always provide an application-specific `aria-label`. The defaults describe the
-control generically but not the data being communicated.
+- `interactive={false}`: static graphic.
+- `wheelZoom={false}`: leave the wheel to the page.
+- `keyboard={false}`: also leaves the tab order; provide other controls.
+- Always pass a data-specific `aria-label`.
 
 ## Motion
 
-Camera tweens, globe inertia, globe auto-rotation, hover fades, and live-object
-interpolation honor `prefers-reduced-motion`. Reduced-motion behavior jumps to
-the target or suppresses idle/inertial movement.
-
-Custom layers and application overlays must implement the same policy. Use
-`usePrefersReducedMotion` when their motion is driven in React.
+Tweens, inertia, auto-rotate, hover fades and live motion honour
+`prefers-reduced-motion`. Custom layers should use `usePrefersReducedMotion`.
 
 ## Tooltips
 
-`countries.onHover` returns viewport client coordinates suitable for fixed
-positioning. `GeoTooltip` is an optional pointer-anchored helper; applications
-remain responsible for tooltip content and localization.
-
-Native SVG `<title>` elements are enabled when no custom hover handler exists.
-When `onHover` is provided they default off to prevent duplicate tooltips. This
-does not make hover-only content keyboard-accessible: important values should
-also exist in surrounding text, a table, a selected-detail panel, or another
-keyboard-reachable control.
+`onHover` gives viewport coordinates. Hover content is not keyboard reachable:
+repeat important values in text, a table or a detail panel.
 
 ## Controls and fullscreen
 
-`GeoControls` renders zoom in, zoom out, and reset when given a camera. Passing a
-`fullscreen` target adds a Fullscreen API toggle. Fullscreen may be unavailable
-or denied by browser policy, so layout must remain usable without it.
-
-Customize visible and accessible labels through `labels`; replacing an icon does
-not replace its button label. `GeoControls` mirrors labels into native titles by
-default. Use `wrapButton` to compose each real button with a design-system
-tooltip trigger; native titles default off in that mode to avoid duplicate
-tooltips. `GeoViewToggle` is an ARIA radiogroup with map and globe options
-rather than an ambiguous single toggle; use `wrapOption` for the same tooltip
-composition pattern on those options.
+`GeoControls` adds a fullscreen toggle when given `fullscreen`; browsers may deny
+it. Customize `labels`; `wrapButton` / `wrapOption` attach your own tooltips
+(native titles then turn off).
 
 ## Release accessibility checklist
 
-- Exercise every interactive surface using only the keyboard.
-- Verify focus indicators in light, dark, and headless consumer styles.
-- Test at 200% browser zoom and in a narrow container.
-- Check meaningful information has a non-color representation.
-- Confirm auto-rotation and custom animation stop under reduced motion.
-- Run Storybook interaction/accessibility tests.
-- Manually inspect custom tooltip and selected-detail content with a screen
-  reader when the consuming product relies on it.
+- Keyboard-only pass on every surface; focus visible in all presets.
+- 200% zoom and a narrow container.
+- Non-colour cue for meaningful state; motion stops under reduced motion.
+- Storybook a11y tests, plus a screen reader check of custom detail content.
