@@ -50,9 +50,6 @@ style, or a `(country) => …` callback for per-feature borders; defaults to `"l
 | `"raised"` | `gap` plus a soft drop shadow lifting the land off the ocean            |
 | `"none"`   | no border                                                               |
 
-The old bundled presets are palette × outline: `crisp` = `filled` + `outline="gap"`,
-`chalk` = `minimal` + `outline="gap"`, `relief` = `filled` + `outline="raised"`.
-
 All presentation is SVG attributes and theme objects: no Tailwind, global CSS,
 resets or runtime CSS-in-JS in any mode.
 

@@ -92,6 +92,19 @@ Code examples in `examples/` are typechecked. Markdown snippets are not, so copy
 critical patterns into a typechecked example or test when practical. Verify local
 Markdown links after adding, moving, or renaming a document.
 
+## Project site
+
+`deploy-pages.yml` publishes the landing page, Storybook and docs on push to
+`main`.
+
+- No blog, by decision: a library this size is better served by guides next to
+  the API.
+- Public comparison copy names categories, not other packages.
+- `/geomap/robots.txt` is never read (only a host root counts), so sitemaps are
+  submitted by hand in Search Console.
+- The package name, `geomap-*` classes and `data-geomap-part` attributes are
+  public API: renaming the product there is a breaking release.
+
 ## Release procedure
 
 The package follows Semantic Versioning. Before 1.0, clearly call out breaking
@@ -103,7 +116,8 @@ changes even when they use a minor version bump.
 3. Run the full CI-equivalent command set from
    [Contributing](https://github.com/cublya/geomap/blob/main/CONTRIBUTING.md#before-opening-a-pr).
 4. Review the `npm pack --dry-run` file list. The package should include `dist`,
-   README, `llms.txt` and license, with working root and stylesheet exports.
+   with the contents `files` in `package.json` names and working root and
+   stylesheet exports.
 5. Move Unreleased entries under a dated version heading and set the matching
    version in `package.json` and lockfile.
 6. Build from a clean checkout and publish with the configured public access.

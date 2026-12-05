@@ -5,8 +5,7 @@ description: Build a world choropleth in React. Join values by ISO code, find th
 
 # Rendering a choropleth map in React
 
-A world choropleth with `@cublya/geomap` and `@cublya/world-atlas`. Geometry
-facts were checked against `@cublya/world-atlas` 3.0.0-beta.2.
+A world choropleth with `@cublya/geomap` and `@cublya/world-atlas`.
 
 ## 1. Pick the resolution before anything else
 

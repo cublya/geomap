@@ -19,28 +19,12 @@ similar units separate.
 
 ## UN-member coverage by resolution
 
-Last verified 2026-07-08 against `@cublya/world-atlas@3.0.0-beta.0`, by ISO
-`ccn3` code. `world-countries` labels Vatican City a UN member; this table
-follows the UN.
-
-| File | UN members | Observer states | Missing |
-| --- | ---: | ---: | --- |
-| `@cublya/world-atlas/countries-10m.json` | 193 / 193 | 2 / 2 | none |
-| `@cublya/world-atlas/countries-50m.json` | 193 / 193 | 2 / 2 | none |
-| `@cublya/world-atlas/countries-110m.json` | 165 / 193 | 1 / 2 | 28 members + Holy See (see below) |
+10m and 50m hold all UN members and both observer states by ID. 110m omits
+microstates (Singapore, Malta and the Holy See among them). Current counts and
+checks: [world-atlas coverage](https://github.com/cublya/world-atlas#coverage).
 
 **Recommendation:** 10m for border detail, 50m for full coverage at smaller size,
 110m only for illustrative maps.
-
-### `countries-110m.json`: missing 28 members + 1 observer
-
-Andorra, Antigua and Barbuda, Bahrain, Barbados, Cape Verde, Comoros, Dominica,
-Grenada, Kiribati, Liechtenstein, Malta, Maldives, Marshall Islands, Mauritius,
-Micronesia, Monaco, Nauru, Palau, Saint Kitts and Nevis, Saint Lucia, Saint
-Vincent and the Grenadines, Samoa, San Marino, São Tomé and Príncipe,
-Seychelles, Singapore, Tonga, Tuvalu.
-
-Missing observer state: Holy See (Vatican City).
 
 ## Maintained alternative
 
@@ -52,7 +36,7 @@ For public-domain data, build from current Natural Earth Admin 0.
 
 ## Re-verifying
 
-Re-run after an atlas bump and update the table and date:
+To list what a resolution is missing:
 
 ```sh
 npm install @cublya/world-atlas@latest world-countries --no-save
