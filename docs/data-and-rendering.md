@@ -2,8 +2,8 @@
 
 ## Coordinate conventions
 
-All internal tuples use GeoJSON order: `[longitude, latitude]`. Public APIs also
-accept `{ lat, lng }` and `{ lat, lon }` objects through the `Coordinate` type.
+Tuples are GeoJSON `[longitude, latitude]`; `{ lat, lng }` and `{ lat, lon }`
+objects also work. A reversed tuple cannot be detected.
 
 ```ts
 toLonLat([16.37, 48.2]);
@@ -12,15 +12,9 @@ toLonLat({ lat: 48.2, lon: 16.37 });
 // all return [16.37, 48.2]
 ```
 
-Do not pass `[latitude, longitude]`; both values can be numerically valid, so the
-library cannot detect the reversal reliably.
-
-Headings use navigation convention: `0` is north and values increase clockwise.
-Projection rotations use d3's `[lambda, phi, gamma]` degrees.
+Headings: 0 north, clockwise. Rotations: d3 `[lambda, phi, gamma]` degrees.
 
 ## Preparing country geometry
-
-`prepareCountries` accepts a TopoJSON topology or GeoJSON FeatureCollection:
 
 ```ts
 const countries = prepareCountries(source, {
@@ -30,45 +24,25 @@ const countries = prepareCountries(source, {
 });
 ```
 
-- `object` selects a TopoJSON object and defaults to `countries`.
-- `exclude` accepts any identity understood by the resulting lookup, including
-  ISO codes and normalized names.
-- `patchFeatures` runs after source conversion and before final preparation. It
-  is the explicit hook for geometry correction or editorial policy.
+| Option | Meaning |
+| --- | --- |
+| `object` | TopoJSON object, `countries` |
+| `exclude` | Any code or name |
+| `patchFeatures` | Geometry or border edits |
 
-Preparation resolves numeric, alpha-2, alpha-3, canonical name, centroid, and
-geographic bounds. Features that cannot resolve to ISO still receive a stable
-fallback ID derived from source identity or name.
-
-Use `CountrySet.get` at application boundaries:
-
-```ts
-countries.get("DE");
-countries.get("deu");
-countries.get("276");
-countries.get("Germany");
-```
-
-The lookup is forgiving; application storage should still prefer one canonical
-scheme, usually uppercase alpha-2 or alpha-3.
+`patchFeatures` runs after source conversion, before preparation. Features
+without ISO identity get a stable fallback ID.
+`countries.get("DE" | "deu" | "276" | "Germany")` all work; store one scheme.
 
 ## Choosing an atlas resolution
 
-Higher-resolution basemaps increase bundle size, preparation work, SVG path
-size, and render cost. Select the lowest resolution that supports the product's
-visual size and country coverage requirements.
-
-- 110m is suitable for small overview maps but omits some small countries.
-- 50m is a balanced general-purpose choice.
-- 10m is appropriate for large maps, exports, and detailed country selection.
-
-See [Basemap coverage](basemap-coverage.md) for exact coverage and the command
-used to verify it.
+Higher resolution costs bundle size, preparation, path size and render time. Use
+the lowest that fits: 110m small overviews (omits small states), 50m general, 10m
+large maps and exports. See [basemap coverage](basemap-coverage.md).
 
 ## Joining product data
 
-Prepare geometry separately from product records. Build a lookup map before
-rendering instead of scanning an array inside each `fill` callback:
+Index records before rendering; keep `fill` cheap and deterministic.
 
 ```ts
 const values = new Map(records.map((record) => [record.countryCode, record.value]));
@@ -80,16 +54,11 @@ const fill = (country: PreparedCountry) => {
 };
 ```
 
-Memoize the lookup and callbacks when records change frequently. Keep callback
-results deterministic: layers may evaluate them again when projection or theme
-state changes. The [choropleth guide](guides/choropleth-map.md) walks through a
-full join, including how to list records that match no country.
+Full walkthrough: [choropleth guide](guides/choropleth-map.md).
 
 ## Layer inputs
 
-Countries are a configured layer object. Markers, routes, and live objects are
-plain arrays and can carry typed application data through their generic `data`
-field.
+Markers, routes and live objects are arrays with typed `data`.
 
 ```ts
 const markers: GeoMarker<{ airportId: number }>[] = [
@@ -103,26 +72,16 @@ const markers: GeoMarker<{ airportId: number }>[] = [
 ];
 ```
 
-Routes require at least two stops to render. Each consecutive pair becomes a
-sampled great-circle segment by default. Set `geometry: "straight"` for a true
-projected screen-space polyline through only the supplied stops. Set `arc` to
-bow each segment: its quadratic control point is offset perpendicular by `arc`
-times the projected segment length (toward the top of the screen), so the visible
-curve rises about half of `arc × length`. It takes
-precedence over `geometry`. Straight and bowed routes assume both endpoints are
-on the visible globe hemisphere and do not backface-clip; great-circle routes
-still clip normally and can cross the antimeridian without planar wrap artifacts.
-
-Live objects interpolate between successive coordinate props. The library does
-not fetch or schedule feed updates; pass each new observation from the host. A
-trail is a static coordinate array and should be bounded by the application to
-avoid unbounded DOM and path growth.
+- Routes need two stops; great-circle segments cross the antimeridian cleanly.
+- `geometry: "straight"` or `arc` (overrides it) are screen-space and do not
+  backface-clip on globes.
+- Live objects interpolate between props; the host fetches. Bound trail length.
 
 ## Projections
 
-Flat surfaces support `naturalEarth1` (default), `mercator`, and `equalEarth`.
-Use `projectionOptions` for projection-specific tuning or pass a projection
-factory when the named presets are insufficient.
+Named: `naturalEarth1` (default), `mercator`, `equalEarth`. Tune with
+`projectionOptions`, or pass a factory returning an invertible `GeoProjection`.
+`GeoGlobe` is orthographic, clipped at 90 degrees.
 
 ```tsx
 <GeoMap
@@ -132,18 +91,9 @@ factory when the named presets are insufficient.
 />
 ```
 
-A custom projection factory receives the viewBox size. It must return a d3
-`GeoProjection`; an invertible projection is required for correct flat-camera
-pan, cursor-centred zoom, and fit behavior.
-
-`GeoGlobe` always uses an orthographic projection with 90-degree clipping.
-
-[Choosing a projection](guides/choosing-a-projection.md) compares the named
-projections with measured area ratios and explains the rotation used above.
+Comparison: [Choosing a projection](guides/choosing-a-projection.md).
 
 ## Custom layers
-
-Custom React children can use the active projection context:
 
 ```tsx
 function Ring({ at }: { at: Coordinate }) {
@@ -163,24 +113,18 @@ function Ring({ at }: { at: Coordinate }) {
 }
 ```
 
-`useGeo` exposes:
+| `useGeo` field | Value |
+| --- | --- |
+| `projection`, `path` | d3 objects |
+| `size` | viewBox size |
+| `project(c)` | point, or `null` if hidden |
+| `isVisible(c)` | globe-aware |
+| `counterScale` | inverse zoom, 1 on globe |
+| `theme` | resolved tokens |
 
-- `projection`: configured d3 projection.
-- `path`: configured d3 path generator.
-- `size`: viewBox width and height.
-- `project(coordinate)`: projected point or `null` when clipped/hidden.
-- `isVisible(coordinate)`: globe-aware visibility test.
-- `counterScale`: inverse flat-map zoom; `1` on a globe.
-- `theme`: resolved presentation tokens.
-
-`useGeo` throws when called outside a map or globe provider. Custom children are
-SVG-coupled; do not assume they will appear in `renderStaticMapSvg`.
+`useGeo` throws outside a surface. Custom children do not appear in static output.
 
 ## Static rendering
-
-`renderStaticMapSvg` produces a standalone flat SVG string without React or a
-DOM. It supports countries, markers, routes, graticules, flat projections,
-outlines, presets, and theme overrides.
 
 ```ts
 const svg = renderStaticMapSvg({
@@ -194,26 +138,13 @@ const svg = renderStaticMapSvg({
 });
 ```
 
-For reliable standalone output, use a preset with fallback values or pass
-concrete colors. A bare CSS variable without a fallback depends on a containing
-document and may not render in image services.
-
-`svgToDataUrl` is environment-independent. `svgToPngBlob` is browser-only and
-uses an image element and canvas. The output canvas dimensions are
-`width * scale` by `height * scale`; the default scale is 2.
-
-Treat text and user-provided labels as untrusted input. The built-in static
-renderer escapes marker labels and color attributes, but custom post-processing
-must preserve XML escaping.
+- Use a preset or concrete colours; bare CSS variables may not render.
+- `svgToPngBlob` is browser-only; output is `width * scale` (default 2).
+- Treat labels as untrusted. The renderer escapes labels and colours; keep XML
+  escaping in any post-processing.
 
 ## Performance checklist
 
-- Call `prepareCountries` at module scope or memoize it by source identity.
-- Pre-index business data by country code.
-- Keep marker and route object identities stable when values have not changed.
-- Bound live trails and feed update frequency.
-- Prefer 50m/110m geometry for small widgets.
-- Avoid expensive scale computation inside per-country callbacks.
-- Use the Performance Storybook story and a production build for profiling.
-- Use `renderer="canvas"` for denser scenes with many rapidly changing built-in
-  objects; keep SVG when DOM inspection and CSS styling matter more.
+Prepare countries once, index data by code, keep marker identities stable, and
+use `renderer="canvas"` for dense, fast-changing scenes. Bound live trails and
+feed frequency; profile with the Performance story and a production build.

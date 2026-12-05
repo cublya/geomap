@@ -31,6 +31,28 @@ over `theme.marker`.
 marker with `selected: true`. The light and dark presets provide it; with
 `preset="none"`, supply it explicitly in `theme` to render selection rings.
 
+### Palettes and outlines
+
+`palette`: the **fill palette** (defaults to `"filled"`):
+
+| variant     | look                                                |
+| ----------- | --------------------------------------------------- |
+| `"filled"`  | plain filled land                                  |
+| `"minimal"` | hue-less line-art: transparent ocean, faint fills  |
+
+`countries.outline`: the **border behaviour** (a mode, an `{ mode, color, width, dash, elevation }`
+style, or a `(country) => …` callback for per-feature borders; defaults to `"line"`):
+
+| outline    | look                                                                    |
+| ---------- | ----------------------------------------------------------------------- |
+| `"line"`   | contrast hairline (the classic ink-on-paper divider)                    |
+| `"gap"`    | borders painted in the ocean tone so countries read as clean gaps       |
+| `"raised"` | `gap` plus a soft drop shadow lifting the land off the ocean            |
+| `"none"`   | no border                                                               |
+
+All presentation is SVG attributes and theme objects: no Tailwind, global CSS,
+resets or runtime CSS-in-JS in any mode.
+
 ## Theme tokens and CSS variables
 
 Built-in token values use CSS variables with fallback colors. Override a token
@@ -78,6 +100,76 @@ import "@cublya/geomap/styles.css";
 adds namespaced hover, active, and focus-visible polish to optional HTML UI. It
 is not required for map geometry or preset colors.
 
+Also emitted: `.geomap-hover`, `.geomap-pattern`, `.geomap-selection`.
+
+`classNames` slots are `root`, `button`, `zoomIn`, `zoomOut`, `reset`,
+`fullscreen` (toggle: `root`, `option`, `map`, `globe`). `data-geomap-part` values
+include `controls`, `zoom-in`, `zoom-out`, `reset`, `fullscreen`, `tooltip`.
+
+**Bring your own styles (Tailwind or raw CSS).** Every part has a stable class
+and a `data-geomap-part` hook, and `preset="none"` emits **zero** inline styles,
+so your classes never fight an inline `style`. Use the `classNames` slots to
+attach utility classes per part:
+
+```tsx
+// Tailwind: own every part
+<GeoControls
+  camera={camera}
+  classNames={{
+    root: "gap-1 rounded-xl bg-white/90 shadow-lg backdrop-blur",
+    button: "size-9 text-slate-700 hover:bg-slate-100",
+    reset: "text-rose-500",
+  }}
+/>
+
+// Raw CSS: headless; target the semantic hooks
+<GeoControls camera={camera} orientation="horizontal" />
+```
+```css
+.geomap-controls { border-radius: 12px; overflow: hidden; }
+.geomap-controls__button { width: 36px; height: 36px; }
+[data-geomap-part="reset"] { color: crimson; }
+```
+
+`GeoTooltip` exposes the same `className` / `data-geomap-part="tooltip"` hooks.
+`GeoControls` (and the segmented `GeoViewToggle`) also take an `icons` slot to
+replace any built-in glyph with your own node; the package ships **no** icon
+dependency, so you bring the nodes:
+
+```tsx
+import { Plus, Minus, Map, Globe } from "lucide-react";
+
+<GeoControls camera={camera} icons={{ zoomIn: <Plus size={15} />, zoomOut: <Minus size={15} /> }} />
+<GeoViewToggle mode={mode} onModeChange={setMode} icons={{ map: <Map size={15} />, globe: <Globe size={15} /> }} />
+```
+
+Use `wrapButton` / `wrapOption` when your app has a tooltip system such as
+Radix/shadcn. The slot receives the real control element, already wired with
+behavior and labels:
+
+```tsx
+<GeoControls
+  camera={camera}
+  wrapButton={({ button, label }) => (
+    <Tooltip>
+      <TooltipTrigger asChild>{button}</TooltipTrigger>
+      <TooltipContent side="left">{label}</TooltipContent>
+    </Tooltip>
+  )}
+/>
+
+<GeoViewToggle
+  mode={mode}
+  onModeChange={setMode}
+  wrapOption={({ option, label }) => (
+    <Tooltip>
+      <TooltipTrigger asChild>{option}</TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  )}
+/>
+```
+
 ## Country state
 
 Never communicate state by color alone. The country layer supports `hatch` and
@@ -118,6 +210,9 @@ surface from the keyboard tab order.
 
 Always provide an application-specific `aria-label`. The defaults describe the
 control generically but not the data being communicated.
+
+The SVG is `role="img"`, and countries carry a native `<title>` unless a hover
+handler replaces it.
 
 ## Motion
 

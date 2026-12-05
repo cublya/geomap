@@ -14,3 +14,4 @@ fixtures/*/.next/
 fixtures/*/package-lock.json
 *storybook.log
 fixtures/next-app/next-env.d.ts
+.worktrees/

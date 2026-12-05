@@ -5,31 +5,14 @@ description: Build a world choropleth in React. Join values by ISO code, find th
 
 # Rendering a choropleth map in React
 
-A choropleth colours each country by a value. Drawing one takes a few lines.
-Getting one right takes a few decisions that the first version usually skips:
-which code joins your data to the shapes, which records failed to join, how
-values become colours, and how a reader without perfect colour vision gets the
-same information.
-
-This guide builds a world map of a per-country rate, step by step, with
-`@cublya/geomap` and `@cublya/world-atlas`. The geometry facts in it were
-checked against `@cublya/world-atlas` 3.0.0-beta.2.
+A world choropleth with `@cublya/geomap` and `@cublya/world-atlas`.
 
 ## 1. Pick the resolution before anything else
 
-The resolution decides which countries can show data at all, so it comes
-first.
-
-The 110m file is small, but Natural Earth leaves microstates out of it. Of the
-193 UN member states, 28 are missing, including Singapore, Bahrain, Malta, the
-Maldives, Mauritius, Monaco and most Pacific and Caribbean island states. The
-Holy See is missing too. On a 110m map, a value for Singapore has nowhere to
-go and disappears without an error.
-
-Use 50m for choropleths unless you have a reason not to: it covers all 193
-members and both observer states. Use 10m for large or zoomable maps. The
-[basemap coverage notes](../basemap-coverage.md) list the numbers and how to
-re-check them.
+110m omits 28 of 193 UN members (Singapore, Bahrain, Malta, Maldives, Mauritius,
+Monaco and many island states) and the Holy See; their values vanish silently.
+Use 50m (all members and observers), or 10m for zoomable maps
+([coverage](../basemap-coverage.md)).
 
 ```ts
 import { prepareCountries } from "@cublya/geomap";
@@ -39,24 +22,18 @@ import type { Topology } from "topojson-specification";
 export const countries = prepareCountries(world as unknown as Topology, { exclude: ["AQ"] });
 ```
 
-Call `prepareCountries` once, at module scope or behind `useMemo`. It converts
-the TopoJSON, resolves every feature to ISO 3166-1 codes and computes centroids
-and bounds, which is work you do not want on every render.
+Call it once, at module scope or in `useMemo`.
 
 ## 2. Join on one code, and check what did not join
 
-Every prepared country has `alpha2`, `alpha3` and `numeric` codes when it maps
-to an ISO 3166-1 entry, plus a canonical `name`. `countries.get()` accepts any
-of them, and common Natural Earth spellings such as "Dem. Rep. Congo":
+`countries.get()` accepts any code and common Natural Earth spellings:
 
 ```ts
 countries.get("CD") === countries.get("COD");     // true
 countries.get("180") === countries.get("Dem. Rep. Congo"); // true
 ```
 
-That forgiveness is for lookups at the edges of your app. For the join itself,
-pick the code your data source uses, index the records once, and compare
-against the same field:
+For the join, pick your source's code and index once:
 
 ```ts
 type Row = { iso3: string; rate: number | null };
@@ -67,8 +44,7 @@ export const rateOf = (alpha3: string | null) =>
   alpha3 ? byIso3.get(alpha3)?.rate ?? null : null;
 ```
 
-Then list both kinds of mismatch. Run this in development or in a data test,
-not on every render:
+List mismatches in development or a data test:
 
 ```ts
 const mapAlpha3 = new Set(countries.countries.map((c) => c.alpha3).filter(Boolean));
@@ -82,67 +58,43 @@ console.table(unmatchedRows);
 console.table(countriesWithoutRow.map((c) => ({ id: c.id, name: c.name })));
 ```
 
-`unmatchedRows` catches the silent failures: a value for a microstate on the
-wrong resolution, a regional aggregate such as "EUU" or "WLD" in a World
-Bank-style export, or a code your source invented. `countriesWithoutRow` shows
-the countries that will render as "no data", so you can confirm each one is
-genuinely missing rather than misspelled.
+`unmatchedRows` finds missing microstates, aggregates ("EUU", "WLD") and bad
+codes; check each `countriesWithoutRow` entry is really missing.
 
 ### Shapes that are not one country
 
-Natural Earth's Admin 0 countries layer, which the atlas is built from, follows
-a few conventions that change what a fill means:
+| Case (50m and 10m) | Effect |
+| --- | --- |
+| France includes overseas departments | `GUF`, `REU` rows never match |
+| Ashmore and Cartier use `036` | Coloured as Australia |
+| Siachen Glacier, Indian Ocean Territories | No ISO code |
+| Bir Tawil, Spratly Islands (10m) | No ISO code |
 
-- **Overseas departments belong to the parent.** In the 50m and 10m files, the
-  France feature also contains French Guiana, Martinique, Réunion and Mayotte.
-  A value for France colours all of them, even if your data has separate rows
-  for `GUF` or `REU`. Those rows will show up in `unmatchedRows`.
-- **Small dependencies may share a code.** In the 50m and 10m files, Ashmore
-  and Cartier Islands carries Australia's numeric code `036`, so it takes
-  Australia's colour.
-- **Some areas have no ISO code.** The 50m file includes Siachen Glacier and
-  the Indian Ocean Territories without an ISO identity; the 10m file adds
-  more, such as Bir Tawil and the Spratly Islands.
-  They render, and your join will never colour them.
-- **Disputed areas follow a policy.** The default `countries-*.json` files
-  assign Crimea to Ukraine and dissolve Kosovo into Serbia; the
-  `countries-independent-*.json` files keep Kosovo and similar map units
-  separate. See [boundary views](https://github.com/cublya/world-atlas#boundary-views)
-  and choose deliberately. If your product needs a different editorial
-  decision, change the geometry in `prepareCountries`'s `patchFeatures` hook,
-  not in the renderer.
-
-Natural Earth documents its approach as de facto: it draws "who actually
-controls the situation on the ground" and offers separate point-of-view
-datasets for other positions
+Default files assign Crimea to Ukraine and Kosovo to Serbia;
+`countries-independent-*.json` keeps units separate
+([boundary views](https://github.com/cublya/world-atlas#boundary-views)). Make
+other editorial changes in `patchFeatures`. Natural Earth draws
+de facto boundaries, "who actually controls the situation on the ground", and
+offers point-of-view datasets
 ([Admin 0 countries](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/)).
 
 ## 3. Turn values into a few colours
 
-A choropleth reads best with a small number of classes rather than a
-continuous gradient: readers can match a class in the map to the legend, and
-neighbouring countries are easier to compare. ColorBrewer's sequential schemes
-come in three to nine classes; five is a sensible starting point.
+Use a few classes (five is a good start; ColorBrewer has three to nine).
 
-There are three common ways to choose class breaks. [d3-scale](https://d3js.org/d3-scale)
-has one scale for each:
+| Method | d3 scale | Use when |
+| --- | --- | --- |
+| Equal intervals | [`scaleQuantize`](https://d3js.org/d3-scale/quantize) | Even spread |
+| Quantiles | [`scaleQuantile`](https://d3js.org/d3-scale/quantile) | Skew, rank matters |
+| Thresholds | [`scaleThreshold`](https://d3js.org/d3-scale/threshold) | Meaningful breaks |
 
-| Method | d3 scale | Breaks at | Use when |
-| --- | --- | --- | --- |
-| Equal intervals | [`scaleQuantize`](https://d3js.org/d3-scale/quantize) | Uniform slices of the min to max range | Values are spread fairly evenly, or the range has natural meaning such as 0 to 100 % |
-| Quantiles | [`scaleQuantile`](https://d3js.org/d3-scale/quantile) | Equal numbers of countries per class | Data is skewed and you care about rank more than magnitude |
-| Chosen thresholds | [`scaleThreshold`](https://d3js.org/d3-scale/threshold) | Values you pick | Breaks have meaning: policy targets, round numbers, published bands |
+On skewed data, equal intervals push nearly everyone into the bottom class;
+quantiles can group very different values.
 
-Skewed data, such as population or GDP, is where the choice shows. With equal
-intervals, a few very large countries take the top class and nearly everyone
-else lands in the bottom one. Quantiles spread the colours but can put very
-different values in the same class. Chosen thresholds take more thought and
-are the easiest to explain in a legend.
-
-`@cublya/geomap` does not ship a scale or a palette; your app owns both. With
-d3-scale and a ColorBrewer palette from
-[d3-scale-chromatic](https://d3js.org/d3-scale-chromatic) (most of its schemes
-come from Cynthia Brewer's [ColorBrewer](https://colorbrewer2.org/)):
+Your app owns scale and palette; for example
+[d3-scale](https://d3js.org/d3-scale) with
+[d3-scale-chromatic](https://d3js.org/d3-scale-chromatic)
+([ColorBrewer](https://colorbrewer2.org/)):
 
 ```ts
 import { scaleThreshold } from "d3-scale";
@@ -160,18 +112,8 @@ export const fillFor = (alpha3: string | null) => {
 };
 ```
 
-Two details matter here:
-
-- **Return `undefined` for missing data, never a colour.** The country layer
-  paints `undefined` in a muted "no data" tone that is distinct from the
-  palette. A real zero should get the lowest class colour, so readers can tell
-  "zero" from "unknown".
-- **Keep the callback cheap.** `fill` runs for every country and runs again
-  when the projection or theme changes. Index the data first, as above, and
-  avoid sorting or scanning arrays inside it.
-
-If you would rather not add d3-scale, a threshold scale is a few lines of
-plain code:
+Return `undefined` for missing data (a real zero gets a colour) and keep `fill`
+cheap. Without d3-scale:
 
 ```ts
 export const PALETTE = ["#eff3ff", "#bdd7e7", "#6baed6", "#3182bd", "#08519c"];
@@ -218,34 +160,18 @@ export function RateMap() {
 }
 ```
 
-The choices in that snippet, briefly:
-
-- `projection="equalEarth"` keeps country areas proportional, so large
-  high-latitude countries do not dominate the picture. The
-  [projection guide](./choosing-a-projection.md) shows the measured
-  difference.
-- `rotate: [-12, 0, 0]` moves the 180° seam into the Bering Strait so Russia,
-  Fiji and New Zealand are drawn whole.
-- `wheelZoom={false}` stops the map from capturing the page's scroll wheel
-  when it is embedded in an article.
-- The `aria-label` says what the map shows, not that it is a map.
-
-The package ships no legend. A legend is a short list of colour swatches with
-their ranges, and it belongs in your design system. Include a swatch for "no
-data" that matches the muted tone.
+`equalEarth` keeps areas proportional, `[-12, 0, 0]` keeps Russia, Fiji and New
+Zealand whole, and `wheelZoom={false}` leaves page scroll alone. The `aria-label`
+says what the map shows. Supply your own
+legend with a "no data" swatch.
 
 ## 5. Make it readable without colour
 
-[WCAG 2.2 success criterion 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)
-asks that "color is not used as the only visual means of conveying
-information". A colour-only choropleth fails it for anyone who cannot tell two
-adjacent shades apart. Three measures cover most cases:
+[WCAG 2.2 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)
+forbids colour as the only cue.
 
-1. **Choose a sequential palette that varies in lightness**, not only in hue.
-   Single-hue ColorBrewer schemes such as Blues do; rainbow palettes do not.
-2. **Add a second channel where it matters.** The country layer can overlay a
-   `hatch` or `dots` pattern. Use it for a category on top of the value, such
-   as "estimate" or "above target":
+1. Use a palette that varies in lightness, such as single-hue Blues.
+2. Add `hatch` or `dots` for a category:
 
    ```ts
    countries={{
@@ -255,16 +181,12 @@ adjacent shades apart. Three measures cover most cases:
    }}
    ```
 
-3. **Give the numbers a home outside the map.** Hover tooltips do not reach
-   keyboard or screen reader users. Put the values in a sortable table next to
-   the map, or show the selected country's value in a panel driven by
-   `onSelect`. The map stays keyboard-focusable either way.
+3. Repeat values in a table or `onSelect` panel; tooltips miss keyboard and
+   screen reader users.
 
 ## 6. Export it as an image
 
-For a share card or a report, `renderStaticMapSvg` renders the same geometry
-and fills to an SVG string without React or a DOM, and `svgToPngBlob` turns
-that into a PNG in the browser:
+Same geometry and fills, as SVG or browser-side PNG:
 
 ```ts
 import { renderStaticMapSvg, svgToPngBlob } from "@cublya/geomap";
@@ -279,9 +201,7 @@ const svg = renderStaticMapSvg({
 const png = await svgToPngBlob(svg, { width: 1200, height: 630 });
 ```
 
-Use concrete colours in the palette for exports. CSS variables without a
-fallback depend on a surrounding document and will not resolve in a standalone
-file.
+Use concrete colours; bare CSS variables do not resolve in a standalone file.
 
 ## Checklist
 
@@ -298,7 +218,5 @@ file.
 ## Related
 
 - [Choosing a projection](./choosing-a-projection.md)
-- [Data and rendering](../data-and-rendering.md): coordinate conventions,
-  layers, static rendering and performance.
-- [Theming and accessibility](../theming-and-accessibility.md): presets,
-  patterns, keyboard support and tooltips.
+- [Data and rendering](../data-and-rendering.md)
+- [API reference](../api-reference.md)

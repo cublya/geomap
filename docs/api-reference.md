@@ -1,15 +1,13 @@
 # API reference
 
-All public values are exported from `@cublya/geomap`. This reference groups the
-surface by purpose; exported TypeScript declarations remain the exact source of
-truth.
+Everything is exported from `@cublya/geomap`; the TypeScript declarations are
+authoritative.
 
 ## React surfaces
 
 ### `GeoMap`
 
-Renders an interactive flat map. SVG is the default renderer; pass
-`renderer="canvas"` for a Canvas-backed surface.
+Interactive flat map.
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
@@ -35,217 +33,142 @@ Renders an interactive flat map. SVG is the default renderer; pass
 | `aria-label` | `string` | `Interactive map` | Use a data-specific label |
 | `children` | `ReactNode` | - | Custom projected SVG layers |
 
-`onMarkerClick` receives the typed marker. `renderMarker(marker, context)` can
-replace the default marker; context contains projected `position` and
-`counterScale`.
-
-`GeoMarker` accepts `selected` (a `theme.markerSelected` ring behind the dot),
-`stroke`, and `strokeWidth`; `stroke` overrides the marker dot's `halo` casing.
-`GeoRoute.geometry` is `"great-circle"` by default or `"straight"` for a true
-projected screen-space polyline through the supplied stops. `GeoRoute.arc` adds
-a screen-space bow: the quadratic control point is offset perpendicular to each
-projected segment by `arc` times its length (toward the top of the screen), so
-the visible curve rises about half of `arc × length`. It takes
-precedence over `geometry`. Screen-space routes assume both endpoints are on the
-visible globe hemisphere and do not backface-clip; great-circle routes still do.
-`showMarkerLabels` is also available on `GeoGlobe` and
-`GeoView`, and on `renderStaticMapSvg` options.
+- `renderMarker(marker, { position, counterScale })` replaces the default marker.
+- `GeoMarker.selected` draws a `theme.markerSelected` ring; `stroke` and
+  `strokeWidth` override the casing.
+- `GeoRoute.geometry`: `great-circle` (default) or `straight`. `stroke` replaces
+  the marker's `halo` casing; selected rings use `--geomap-marker-selected`.
+- `GeoRoute.arc` bows each segment (control point offset `arc` x length, so it
+  rises about half that) and overrides `geometry`.
+- Straight and arc routes do not backface-clip on a globe.
+- `showMarkerLabels` also applies to `GeoGlobe`, `GeoView` and static output.
 
 ### `GeoGlobe`
 
-Renders an orthographic globe. Shared layer, styling, interaction, renderer, size, and
-children props match `GeoMap`. Globe-specific props are:
+Orthographic globe. Shares `GeoMap` props except `projection`,
+`projectionOptions` and `fitCurve`.
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `camera` | `GlobeCamera` | internal | External globe camera |
-| `fit` | `FitTarget` | - | Reset or frame coordinates/country |
+| `camera` | `GlobeCamera` | internal | External camera |
+| `fit` | `FitTarget` | - | Reset or frame target |
 | `inertia` | `boolean` | `true` | Post-drag decay |
-| `autoRotate` | `number` | - | Idle degrees per second |
+| `autoRotate` | `number` | - | Degrees per second |
 | `graticule` | `boolean` | `true` | Coordinate grid |
-| `width`, `height` | `number` | `960`, `540` | SVG viewBox dimensions |
-
-Flat `projection`, `projectionOptions`, and `fitCurve` props do not apply.
+| `width`, `height` | `number` | `960`, `540` | SVG viewBox |
 
 ### `GeoView`
 
-Switches between `GeoMap` and `GeoGlobe`, transfers centre/zoom, and optionally
-overlays `GeoViewToggle` and `GeoControls`.
+Switches between map and globe, keeping centre and zoom.
 
-Important props:
+| Prop | Purpose |
+| --- | --- |
+| `mode`, `onModeChange` | Controlled mode |
+| `defaultMode` | Uncontrolled, `map` |
+| `mapCamera`, `globeCamera` | External cameras |
+| `toggle`, `controls` | `true`, `false` or partial props |
 
-- `mode` and `onModeChange` for controlled mode.
-- `defaultMode` (`map`) for uncontrolled mode.
-- `mapCamera` and `globeCamera` for external camera ownership.
-- `toggle`: `true`, `false`, or partial `GeoViewToggleProps`.
-- `controls`: `true`, `false`, or partial `GeoControlsProps`.
-- `projection*` applies only to map mode; `inertia` and `autoRotate` apply only
-  to globe mode.
-- `renderer` applies to whichever surface is active.
-
-The wrapper fills its containing block and is positioned relative for overlays.
+`projection*` applies to map mode only, `inertia` and `autoRotate` to globe mode.
+The wrapper fills its container and is positioned for overlays.
 
 ## Country layer
 
-`CountriesLayerProps` contains:
+`CountriesLayerProps`:
 
 | Field | Purpose |
 | --- | --- |
-| `data` | Required `CountrySet` from `prepareCountries` |
-| `fill(country)` | Per-country fill; `undefined` means muted/no-data |
-| `outline` | Layer outline or per-country outline callback |
-| `selectedOutline` | Selection border override |
-| `pattern(country)` | `hatch`, `dots`, or no overlay |
-| `disabled(country)` | Makes a country dim and inert |
-| `selectedId` | Controlled canonical selection ID |
-| `onSelect(country)` | Selected country, or `null` for ocean |
-| `onHover(hover)` | Country and client point, or `null` on leave |
-| `hover` | Fade options or `false` for instant highlight |
-| `nativeTitle` | Controls native SVG title emission |
+| `data` | Required `CountrySet` |
+| `fill(country)` | `undefined` means no data |
+| `outline` | Mode, style or callback |
+| `selectedOutline` | Selection border |
+| `pattern(country)` | `hatch` or `dots` |
+| `disabled(country)` | Dim and inert |
+| `selectedId` | Controlled selection |
+| `onSelect(country)` | `null` for ocean |
+| `onHover(hover)` | `null` on leave |
+| `hover` | Fade options or `false` |
+| `nativeTitle` | Native SVG titles |
 
-`CountriesLayer`, `MarkersLayer`, `RoutesLayer`, `LiveLayer`, and
-`GraticuleLayer` are also exported for custom SVG composition inside
-`GeoProvider`. In Canvas mode, custom React layers and custom marker/live
-renderers are mounted in a projected SVG overlay.
+`CountriesLayer`, `MarkersLayer`, `RoutesLayer`, `LiveLayer`, `GraticuleLayer`
+and `GeoProvider` are exported for custom composition.
 
 ## Optional UI
 
-### `GeoControls`
+| Component | Notes |
+| --- | --- |
+| `GeoControls` | Takes a camera handle |
+| `GeoViewToggle` | `map`/`globe` radiogroup |
+| `GeoTooltip` | Pointer-anchored content |
 
-Accepts any `CameraControlsHandle` with `zoomIn`, `zoomOut`, and `reset` methods.
-`orientation` is vertical or horizontal. `layout` is separate (default) or
-segmented. `fullscreen` accepts an element, ref, or element getter. `classNames`,
-`icons`, and `labels` customize each part without replacing behavior.
-`wrapButton` can wrap each rendered button with a design-system tooltip trigger;
-`nativeTitle` controls browser title tooltips.
-
-### `GeoViewToggle`
-
-A controlled `map | globe` radiogroup. Pass `mode` and `onModeChange`. It supports
-the same preset/palette/theme model, per-part class names, custom icons, and
-localized labels. `wrapOption` can wrap each rendered option with a
-design-system tooltip trigger; `nativeTitle` controls browser title tooltips.
-
-### `GeoTooltip`
-
-Renders optional hover content above a client-space point. It supports preset
-and theme styling, custom content, class/style hooks, and optional flag rendering.
-`flagEmoji(alpha2)` returns a regional-indicator flag string for valid alpha-2
-codes. Flag rendering is platform-dependent and should not be the only country
-identifier.
+- `GeoControls`: `orientation` (vertical), `layout` (`separate` or `segmented`),
+  `fullscreen` (element, ref or getter), `wrapButton`.
+- Both controls take `preset`, `classNames`, `icons`, `labels`, `nativeTitle`;
+  the toggle takes `wrapOption`.
+- `GeoControls` accepts any handle with `zoomIn`, `zoomOut` and `reset`.
+- `flagEmoji(alpha2)` returns a flag; rendering varies by platform, so never use
+  it as the only country identifier.
 
 ## Cameras
 
-### Map camera
+`createMapCamera` / `useMapCamera` and `createGlobeCamera` / `useGlobeCamera`.
 
-Create with `createMapCamera(options)` or `useMapCamera(options)`.
+| Option | Map | Globe |
+| --- | --- | --- |
+| Position | `center` | `rotation` |
+| `minZoom` / `maxZoom` | 1 / 8 | 1 / 6 |
 
-Options: `center`, `zoom`, `minZoom` (default 1), and `maxZoom` (default 8).
+- Shared: `getView()`, `view`, `subscribe`, `set`, `zoomIn`, `zoomOut`,
+  `zoomTo`, `flyTo`, `fitTo`, `reset`, `stopAnimations`.
+- Map only: `panBy`, `zoomAtPixel`.
+- Globe only: `rotateBy`, `focus`, `startInertia`.
+- `FitTarget`: `world`, coordinates, bounds or `PreparedCountry`; `coverage`
+  defaults to 0.7.
+- `useMapView` / `useGlobeView` give reactive reads.
 
-Public operations:
-
-- `getView()` / `view`: `{ center, zoom }` snapshot.
-- `subscribe(listener)`: external-store subscription.
-- `set(partial)`: immediate update.
-- `panBy(dxPx, dyPx)`.
-- `zoomIn()`, `zoomOut()`, `zoomTo(zoom)`, `zoomAtPixel(factor, point)`.
-- `flyTo(partialView, { durationMs, curve })`.
-- `fitTo(target, { coverage, maxZoom, curve })`.
-- `reset(options)` and `stopAnimations()`.
-
-`FitTarget` is `world`, a coordinate list, geographic bounds, or a
-`PreparedCountry`. Coverage is the target's maximum fraction of the frame and
-defaults to 0.7.
-
-### Globe camera
-
-Create with `createGlobeCamera(options)` or `useGlobeCamera(options)`.
-
-Options: `rotation`, `zoom`, `minZoom` (default 1), and `maxZoom` (default 6).
-
-Public operations include the shared snapshot, subscription, set, zoom, fly,
-reset, and stop methods, plus:
-
-- `rotateBy(dLambda, dPhi)`.
-- `focus(coordinate, options)` to face one coordinate.
-- `fitTo(coordinates, options)` to frame a spherical cap.
-- `startInertia([lambdaVelocity, phiVelocity])`.
-
-Use `useMapView(camera)` and `useGlobeView(camera)` for reactive camera reads in
-React components.
+Signatures: `set(partial)` is immediate; `panBy(dxPx, dyPx)`;
+`zoomAtPixel(factor, point)`; `flyTo(view, { durationMs, curve })`;
+`fitTo(target, { coverage, maxZoom, curve })`; `reset(options)`;
+`rotateBy(dLambda, dPhi)`; `focus(coordinate, options)`;
+`startInertia([lambdaVelocity, phiVelocity])`. Globe `fitTo` frames a spherical
+cap.
 
 ## Geographic data
 
-### `prepareCountries(source, options)`
-
-Converts TopoJSON or GeoJSON into a `CountrySet`. Options are `object`, `exclude`,
-and `patchFeatures`. See [Data and rendering](data-and-rendering.md).
-
-### Identity
-
-- `lookupIso(code)` resolves known numeric, alpha-2, or alpha-3 codes.
-- `resolveCountryName(name)` reconciles known Natural Earth names.
-- `normalizeName(name)` provides normalized comparison text.
-- `ISO_3166_1` is the bundled table.
-
-### Primary types
-
-- `Coordinate`, `LonLat`, `GeoBounds`, `Rotation`.
-- `PreparedFeature`, `PreparedCountry`, `CountrySet`.
-- `GeoMarker<T>`, `GeoRoute<T>`, `LiveObject<T>`.
+- `prepareCountries(source, { object, exclude, patchFeatures })` returns a
+  `CountrySet` ([details](data-and-rendering.md#preparing-country-geometry)).
+- Identity: `lookupIso`, `resolveCountryName`, `normalizeName`, `ISO_3166_1`.
+- Types: `Coordinate`, `LonLat`, `GeoBounds`, `Rotation`, `PreparedFeature`,
+  `PreparedCountry`, `CountrySet`, `GeoMarker<T>`, `GeoRoute<T>`,
+  `LiveObject<T>`.
 
 ## Projections and custom layers
 
-- `createFlatProjection(input, size, options)`.
-- `createGlobeProjection(size)` and `configureGlobe(...)`.
-- `useGeo()` returns active projection context.
-- `clientToViewBox` converts browser client coordinates into SVG viewBox space.
-
-Named flat projections are `naturalEarth1`, `mercator`, and `equalEarth`.
+`createFlatProjection`, `createGlobeProjection`, `configureGlobe`, `useGeo`,
+`clientToViewBox`. Named projections: `naturalEarth1`, `mercator`,
+`equalEarth`.
 
 ## Geometry utilities
 
-- `toLonLat` normalizes coordinate shapes.
-- `haversineKm` returns great-circle distance in kilometres.
-- `angularDistance` returns spherical angular separation.
-- `bearingBetween` returns navigation heading.
-- `interpolateGreatCircle` returns a point along a great circle.
-- `greatCirclePoints` samples a great-circle arc.
-- `sphericalCentroid` and `geographicBounds` summarize coordinate collections.
-- `shortestAngleDelta` finds a wrapped angular delta.
-- `routePoints` and `routeLineString` build sampled multi-stop routes.
+`toLonLat`, `haversineKm`, `angularDistance`, `bearingBetween`,
+`interpolateGreatCircle`, `greatCirclePoints`, `sphericalCentroid`,
+`geographicBounds`, `shortestAngleDelta`, `routePoints`, `routeLineString`.
 
 ## Theme and outline utilities
 
-- `presets`, `resolveTheme`, and `cx`; `GeoTheme.markerSelected` is the fill
-  token for selected marker rings (`--geomap-marker-selected`).
-- `resolveOutline` converts an `Outline` into color, width, dash, raised state,
-  and elevation.
-- `GeoPreset`, `GeoPalette`, `GeoTheme`, `ResolvedGeoTheme`.
-- `Outline`, `OutlineMode`, `OutlineStyle`, `ResolvedOutline`.
+`presets`, `resolveTheme`, `resolveOutline`, `cx`; types `GeoPreset`,
+`GeoPalette`, `GeoTheme`, `ResolvedGeoTheme`, `Outline`, `OutlineMode`,
+`OutlineStyle`, `ResolvedOutline`.
 
 ## Animation utilities
 
-- `tween(options)` starts a cancellable request-animation-frame tween.
-- `startDecay(options)` starts cancellable velocity decay.
-- `easeInOutQuad` is the default easing primitive.
-- `prefersReducedMotion()` reads the current media preference.
-- `usePrefersReducedMotion()` subscribes from React.
-
-These helpers use browser animation APIs when available. Call the returned
-`Cancel` function during cleanup.
+`tween`, `startDecay` (both return `Cancel`), `easeInOutQuad`,
+`prefersReducedMotion`, `usePrefersReducedMotion`.
 
 ## Static output
 
-### `renderStaticMapSvg(options)`
-
-Returns a standalone flat SVG string. Required options are `width` and `height`.
-Optional inputs include countries, markers, routes, projection, projection
-options, graticule, preset, palette, theme, and background.
-
-### Conversion helpers
-
-- `escapeXml(text)` escapes XML-sensitive characters.
-- `svgToDataUrl(svg)` returns a percent-encoded SVG data URL.
-- `svgToPngBlob(svg, options)` rasterizes in a browser. Options include output
-  width, height, scale (default 2), MIME type, and quality.
+- `renderStaticMapSvg(options)`: standalone flat SVG; `width` and `height`
+  required. Optional: countries, markers, routes, projection and options,
+  graticule, preset, palette, theme, background.
+- `svgToDataUrl(svg)`, `escapeXml(text)`.
+- `svgToPngBlob(svg, options)`: browser only; width, height, `scale` (default 2),
+  MIME type, quality.

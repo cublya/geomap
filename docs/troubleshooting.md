@@ -149,4 +149,3 @@ Include:
 - expected and actual behavior;
 - console errors and, for visual problems, a screenshot;
 - reduced-motion and input method details for interaction defects.
-
