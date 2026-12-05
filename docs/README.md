@@ -33,3 +33,16 @@ Guides and API reference for `@cublya/geomap`.
 - [Contributing](https://github.com/cublya/geomap/blob/main/CONTRIBUTING.md)
 - [Examples](https://github.com/cublya/geomap/tree/main/examples)
 - [Changelog](https://github.com/cublya/geomap/blob/main/CHANGELOG.md)
+
+## What to update
+
+Documentation is part of the public API: guides and examples must match the
+exported types.
+
+| Change | Update |
+| --- | --- |
+| Export, prop or default | API reference, design notes, README |
+| Data or ISO behaviour | Data and rendering, coverage |
+| Theme token or styling hook | Theming and accessibility |
+| Interaction or camera | API reference, accessibility |
+| Build, test or release | Testing and releases, contributing |

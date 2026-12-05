@@ -15,8 +15,12 @@ Source: `npm view <pkg> version time.modified description`, run 2026-10-18.
 
 ## Where @cublya/geomap differs (from the code, not from claims)
 
-Shared flat and globe props, ISO name reconciliation, SVG or Canvas, static
-export, camera stores, no basemap, tiles, keys or WebGL.
+- Flat map and orthographic globe share one props surface (`GeoMap`, `GeoGlobe`, `GeoView` with a toggle), `src/react/`.
+- ISO 3166-1 identity resolution with name reconciliation, `src/core/iso.ts`, `src/core/geodata.ts`.
+- SVG by default, Canvas optional (`renderer="canvas"`), `src/react/canvas-renderer.tsx`.
+- Static SVG/PNG export with the same pipeline, `src/static/render-svg.ts`.
+- Camera stores with fit, focus, fly-to, `src/core/camera-map.ts`, `src/core/camera-globe.ts`.
+- No basemap, tiles, API keys or WebGL; geometry is brought by the app.
 
 ## Categories for public comparison copy
 

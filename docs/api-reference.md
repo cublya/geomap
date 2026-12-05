@@ -36,7 +36,8 @@ Interactive flat map.
 - `renderMarker(marker, { position, counterScale })` replaces the default marker.
 - `GeoMarker.selected` draws a `theme.markerSelected` ring; `stroke` and
   `strokeWidth` override the casing.
-- `GeoRoute.geometry`: `great-circle` (default) or `straight`.
+- `GeoRoute.geometry`: `great-circle` (default) or `straight`. `stroke` replaces
+  the marker's `halo` casing; selected rings use `--geomap-marker-selected`.
 - `GeoRoute.arc` bows each segment (control point offset `arc` x length, so it
   rises about half that) and overrides `geometry`.
 - Straight and arc routes do not backface-clip on a globe.
@@ -66,6 +67,9 @@ Switches between map and globe, keeping centre and zoom.
 | `defaultMode` | Uncontrolled, `map` |
 | `mapCamera`, `globeCamera` | External cameras |
 | `toggle`, `controls` | `true`, `false` or partial props |
+
+`projection*` applies to map mode only, `inertia` and `autoRotate` to globe mode.
+The wrapper fills its container and is positioned for overlays.
 
 ## Country layer
 
@@ -100,7 +104,9 @@ and `GeoProvider` are exported for custom composition.
   `fullscreen` (element, ref or getter), `wrapButton`.
 - Both controls take `preset`, `classNames`, `icons`, `labels`, `nativeTitle`;
   the toggle takes `wrapOption`.
-- `flagEmoji(alpha2)` returns a flag; rendering varies by platform.
+- `GeoControls` accepts any handle with `zoomIn`, `zoomOut` and `reset`.
+- `flagEmoji(alpha2)` returns a flag; rendering varies by platform, so never use
+  it as the only country identifier.
 
 ## Cameras
 
@@ -118,6 +124,13 @@ and `GeoProvider` are exported for custom composition.
 - `FitTarget`: `world`, coordinates, bounds or `PreparedCountry`; `coverage`
   defaults to 0.7.
 - `useMapView` / `useGlobeView` give reactive reads.
+
+Signatures: `set(partial)` is immediate; `panBy(dxPx, dyPx)`;
+`zoomAtPixel(factor, point)`; `flyTo(view, { durationMs, curve })`;
+`fitTo(target, { coverage, maxZoom, curve })`; `reset(options)`;
+`rotateBy(dLambda, dPhi)`; `focus(coordinate, options)`;
+`startInertia([lambdaVelocity, phiVelocity])`. Globe `fitTo` frames a spherical
+cap.
 
 ## Geographic data
 
@@ -154,6 +167,8 @@ and `GeoProvider` are exported for custom composition.
 ## Static output
 
 - `renderStaticMapSvg(options)`: standalone flat SVG; `width` and `height`
-  required.
+  required. Optional: countries, markers, routes, projection and options,
+  graticule, preset, palette, theme, background.
 - `svgToDataUrl(svg)`, `escapeXml(text)`.
-- `svgToPngBlob(svg, options)`: browser only, `scale` default 2.
+- `svgToPngBlob(svg, options)`: browser only; width, height, `scale` (default 2),
+  MIME type, quality.

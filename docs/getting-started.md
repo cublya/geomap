@@ -117,7 +117,8 @@ export function SelectableMap() {
 />
 ```
 
-All accept `renderer="canvas"`.
+All accept `renderer="canvas"`. `GeoView` also needs a container with a usable
+height.
 
 ## Use an external camera
 
@@ -143,6 +144,7 @@ Outside React use `createMapCamera` or `createGlobeCamera`.
 
 ## Framework notes
 
-- Vite: works without configuration, including atlas JSON imports.
+- Vite: works without configuration, including atlas JSON imports; import the
+  atlas in app code so the chosen resolution is visible to the bundler.
 - Next.js: render interactive maps in a `"use client"` file. Static SVG works on
   the server; PNG conversion is browser-only.

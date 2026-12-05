@@ -75,7 +75,9 @@ Default files assign Crimea to Ukraine and Kosovo to Serbia;
 `countries-independent-*.json` keeps units separate
 ([boundary views](https://github.com/cublya/world-atlas#boundary-views)). Make
 other editorial changes in `patchFeatures`. Natural Earth draws
-[de facto boundaries](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/).
+de facto boundaries, "who actually controls the situation on the ground", and
+offers point-of-view datasets
+([Admin 0 countries](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/)).
 
 ## 3. Turn values into a few colours
 
@@ -86,6 +88,9 @@ Use a few classes (five is a good start; ColorBrewer has three to nine).
 | Equal intervals | [`scaleQuantize`](https://d3js.org/d3-scale/quantize) | Even spread |
 | Quantiles | [`scaleQuantile`](https://d3js.org/d3-scale/quantile) | Skew, rank matters |
 | Thresholds | [`scaleThreshold`](https://d3js.org/d3-scale/threshold) | Meaningful breaks |
+
+On skewed data, equal intervals push nearly everyone into the bottom class;
+quantiles can group very different values.
 
 Your app owns scale and palette; for example
 [d3-scale](https://d3js.org/d3-scale) with
@@ -157,7 +162,8 @@ export function RateMap() {
 ```
 
 `equalEarth` keeps areas proportional, `[-12, 0, 0]` keeps Russia, Fiji and New
-Zealand whole, and `wheelZoom={false}` leaves page scroll alone. Supply your own
+Zealand whole, and `wheelZoom={false}` leaves page scroll alone. The `aria-label`
+says what the map shows. Supply your own
 legend with a "no data" swatch.
 
 ## 5. Make it readable without colour
@@ -197,6 +203,18 @@ const png = await svgToPngBlob(svg, { width: 1200, height: 630 });
 ```
 
 Use concrete colours; bare CSS variables do not resolve in a standalone file.
+
+## Checklist
+
+- [ ] 50m or 10m geometry, unless every country in the data is in the 110m file.
+- [ ] One join key, and an empty `unmatchedRows` (or every entry explained).
+- [ ] Overseas territories and shared codes checked against the data's rows.
+- [ ] A boundary view chosen on purpose.
+- [ ] A handful of classes (five is a good default), with breaks you can explain.
+- [ ] `undefined` for missing data; real zeros get a colour.
+- [ ] Equal-area projection.
+- [ ] Legend with a "no data" swatch.
+- [ ] Values available outside the colour: table, panel or pattern.
 
 ## Related
 

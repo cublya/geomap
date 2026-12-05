@@ -45,7 +45,8 @@ Missing observer state: Holy See (Vatican City).
 ## Maintained alternative
 
 [geoBoundaries](https://www.geoboundaries.org/) `gbOpen` ADM0 (William & Mary
-geoLab) covers all UN members and serves GeoJSON/TopoJSON that
+geoLab) covers all UN members and serves simplified GeoJSON/TopoJSON, versioned
+with yearly archives, that
 `prepareCountries()` accepts. It is **CC BY 4.0**, so attribution is required.
 For public-domain data, build from current Natural Earth Admin 0.
 

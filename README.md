@@ -236,7 +236,24 @@ No data fetching, legend, popover content, bundled basemap or border politics
 
 ## Development
 
-`npm run verify` runs lint, types, tests, build, publint and a pack dry-run.
+```sh
+npm install
+npm run test               # vitest unit tests (jsdom)
+npm run lint               # eslint (src, examples, stories)
+npm run typecheck          # tsc --noEmit
+npm run build              # tsup → dist/ (ESM + d.ts + styles.css)
+npm run verify             # lint + types + tests + build + publint + pack dry-run
+npm run storybook          # dev server on :6006
+npm run build-storybook    # static site → storybook-static/
+npm run docs:dev           # long-form documentation dev server
+npm run build-site         # Storybook + docs → storybook-static/ (used by CI tests)
+npm run build-pages        # landing page + Storybook + docs → site/ (Pages artifact)
+npm run test-storybook:ci  # interaction + axe accessibility tests (built SB)
+npm run test:e2e           # Playwright screenshot tests (build Storybook first)
+bash scripts/verify-fixtures.sh   # install packed tarball into Vite + Next.js apps
+node scripts/generate-iso.mjs     # regenerate the ISO table
+```
+
 See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License

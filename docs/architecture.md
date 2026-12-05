@@ -4,7 +4,8 @@
 
 The package owns projection, camera state, rendering, interaction and geographic
 math. Consumers own basemaps, requests, business data, borders, legends and copy.
-`src/index.ts` is the public contract.
+`src/index.ts` is the public contract: anything exported there is public;
+internal modules may change without a release note.
 
 ## Source layout
 
@@ -32,6 +33,8 @@ hemisphere clipping depends on the projection.
 
 ## Camera ownership
 
+Cameras live outside React so they can be shared, tested without rendering and
+reused by other renderers. Omit `camera` for component-owned state.
 Reading `camera.view` does not subscribe React; use `useMapView` or
 `useGlobeView`. `fitTo` calls made before `GeoMap` attaches are queued.
 
@@ -43,6 +46,12 @@ custom children. On flat maps children sit inside the camera transform (use
 
 Static output is flat only: no interaction, live objects, patterns, selection,
 children or custom markers.
+
+## Styling boundary
+
+SVG attributes come from theme tokens; `preset="none"` leaves them unset where
+possible. The optional stylesheet only polishes HTML controls and tooltips. This
+keeps tree shaking and avoids specificity conflicts with app design systems.
 
 ## Data and political boundaries
 
@@ -56,9 +65,17 @@ through `patchFeatures`.
 - Prepare a dataset once; country paths are memoized.
 - Globe rotation snaps updates to about half a screen pixel.
 - Live objects share one animation-frame loop per layer.
-- Clustering or collision detection should be separate capabilities.
+- Clustering or collision detection should be separate capabilities, not work
+  inside every SVG marker.
 
 ## Change rules
 
-Keep features generic, the core React-free and tree-shakeable, and check reduced
-motion, external cameras and static parity.
+Before changing a public behavior, answer these questions:
+
+1. Is this geometry/presentation behavior generic, or product policy?
+2. Can the core remain React-free?
+3. Does it preserve ESM tree shaking and avoid module-level side effects?
+4. Does reduced motion change the behavior?
+5. Does it work with both an internal and external camera?
+6. Does static output need parity?
+7. Which public types, examples, docs, and migration guides change?

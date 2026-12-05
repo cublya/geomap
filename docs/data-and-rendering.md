@@ -30,12 +30,15 @@ const countries = prepareCountries(source, {
 | `exclude` | Any code or name |
 | `patchFeatures` | Geometry or border edits |
 
-Features without ISO identity get a stable fallback ID.
+`patchFeatures` runs after source conversion, before preparation. Features
+without ISO identity get a stable fallback ID.
 `countries.get("DE" | "deu" | "276" | "Germany")` all work; store one scheme.
 
 ## Choosing an atlas resolution
 
-Use the lowest that fits; see [basemap coverage](basemap-coverage.md).
+Higher resolution costs bundle size, preparation, path size and render time. Use
+the lowest that fits: 110m small overviews (omits small states), 50m general, 10m
+large maps and exports. See [basemap coverage](basemap-coverage.md).
 
 ## Joining product data
 
@@ -137,9 +140,11 @@ const svg = renderStaticMapSvg({
 
 - Use a preset or concrete colours; bare CSS variables may not render.
 - `svgToPngBlob` is browser-only; output is `width * scale` (default 2).
-- Labels and colours are escaped; keep escaping in any post-processing.
+- Treat labels as untrusted. The renderer escapes labels and colours; keep XML
+  escaping in any post-processing.
 
 ## Performance checklist
 
 Prepare countries once, index data by code, keep marker identities stable, and
-use `renderer="canvas"` for dense, fast-changing scenes.
+use `renderer="canvas"` for dense, fast-changing scenes. Bound live trails and
+feed frequency; profile with the Performance story and a production build.

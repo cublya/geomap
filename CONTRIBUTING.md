@@ -7,11 +7,12 @@ npm run storybook   # :6006
 npm run docs:dev    # VitePress
 ```
 
-Storybook resolves `@cublya/geomap` to `src/`, so no build step is needed there.
+Storybook resolves `@cublya/geomap` to `src/` (alias in `.storybook/main.ts`),
+so no build step is needed there.
 
 - New component or prop: add a story under `stories/`.
 - Logic change: add a Vitest test under `src/**/*.test.ts(x)`.
-- Public change: update `docs/api-reference.md`, the matching guide and README.
+- Public change: update docs per [what to update](docs/README.md#what-to-update).
 
 ## Before opening a PR
 
@@ -34,12 +35,14 @@ bash scripts/verify-fixtures.sh
 
 ## Conventions
 
-- TypeScript strict; `import type` for type-only imports (lint enforced).
+- TypeScript strict, explicit types over `any`; `import type` for type-only
+  imports (`@typescript-eslint/consistent-type-imports`).
 - ESM-only, `sideEffects: false`: no module-level side effects.
 - In `src/`: no CSS-in-JS, Tailwind or runtime style dependencies. Style through
   SVG attributes, `src/theme.ts` tokens and `.geomap-*` in `src/styles.css`.
 - Presets stay generic: no brand colours or product semantics.
-- [Conventional Commits](https://www.conventionalcommits.org/).
+- [Conventional Commits](https://www.conventionalcommits.org/), optional scope,
+  `!` for breaking changes.
 
 ## Releasing
 

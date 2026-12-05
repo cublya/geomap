@@ -23,7 +23,8 @@ No flat map keeps area, shape and distance correct at once.
 | Equal Earth | Area (equal-area) | Shape, especially near the edges | [`geoEqualEarth`](https://d3js.org/d3-geo/cylindrical#geoEqualEarth) |
 | Orthographic | The look of a globe seen from space | Everything near the rim; hides the far side | [`geoOrthographic`](https://d3js.org/d3-geo/azimuthal#geoOrthographic) |
 
-Equal Earth is by Šavrič, Patterson and Jenny (2018,
+The d3-geo docs call Natural Earth "neither conformal nor equal-area, but
+appealing to the eye for small-scale maps of the whole world". Equal Earth is by Šavrič, Patterson and Jenny (2018,
 [doi:10.1080/13658816.2018.1504949](https://doi.org/10.1080/13658816.2018.1504949)).
 
 ## How much area distortion, measured
@@ -130,10 +131,11 @@ parallel inside the frame.
 1. Fit it yourself ([`fitExtent`](https://d3js.org/d3-geo/projection#projection_fitExtent)
    or `fitSize`).
 2. Return an invertible projection ([`invert`](https://d3js.org/d3-geo/projection#projection_invert));
-   pan, zoom and `fitTo` need it.
+   pan, zoom and `fitTo` need it. Some third-party projections are not.
 3. Define it at module scope or memoize it.
 
-Add `d3-geo` to your own `package.json` before importing it.
+Add `d3-geo` to your own `package.json` before importing it: pnpm and Yarn PnP
+refuse undeclared imports.
 
 ## When to use a globe instead
 
